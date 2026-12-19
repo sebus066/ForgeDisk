@@ -68,7 +68,7 @@ FORGEDISK_LIMITE_WIM=50000000 "$A" flasher "$T/win.iso" "$D" --oui --virtuels >"
 blockdev --rereadpt "$D" 2>/dev/null; udevadm settle
 fsck.vfat -n "${D}p1" >"$T/sortie" 2>&1; verdict $? "FAT32 sans erreur : $(tail -1 "$T/sortie")"
 mkdir -p "$T/cle"; mount -o ro "${D}p1" "$T/cle"
-diff -r -x 'install.*' "$I" "$T/cle"; verdict $? "fichiers identiques"
+diff -r -x 'install*' "$I" "$T/cle"; verdict $? "fichiers identiques"
 wimlib-imagex verify "$T/cle/sources/install.swm" --ref="$T/cle/sources/install*.swm" >/dev/null 2>&1; verdict $? "install.wim découpé en $(ls "$T/cle/sources" | grep -c swm) morceaux valides"
 umount "$T/cle"; losetup -d "$D"
 [ -z "$(ls -d /var/tmp/forgedisk-* 2>/dev/null)" ]; verdict $? "aucun reste temporaire"

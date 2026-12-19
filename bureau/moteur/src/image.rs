@@ -71,6 +71,8 @@ pub fn inspect(path: &Path) -> Result<ImageInfo> {
 /// Cherche les noms des fichiers de démarrage de Windows dans les répertoires, placés au début de l'ISO.
 /// Évite de monter l'ISO, ce qui demanderait des droits. Le contenu est recontrôlé avant d'effacer.
 fn looks_like_windows(file: &mut File) -> bool {
+    // L'éditeur est inscrit dans l'en-tête des ISO de Microsoft.
+    if bytes(file, 32768 + 318, 128).to_ascii_uppercase().starts_with(b"MICROSOFT CORPORATION") { return true }
     let data: Vec<u8> = bytes(file, 0, 48 << 20).into_iter().filter(|b| *b != 0).map(|b| b.to_ascii_lowercase()).collect();
     let has = |needle: &str| data.windows(needle.len()).any(|w| w == needle.as_bytes());
     has("boot.wim") && (has("bootx64.efi") || has("bootaa64.efi"))
