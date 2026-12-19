@@ -1,0 +1,926 @@
+{
+ "fiches": [
+  {
+   "nom": "Ubuntu",
+   "site": "https://ubuntu.com/desktop",
+   "texte": "Le Linux de bureau le plus répandu, fait par Canonical. Facile à installer, avec un large choix de logiciels ; un bon premier Linux."
+  },
+  {
+   "nom": "Ubuntu Server",
+   "site": "https://ubuntu.com/server",
+   "texte": "La version d'Ubuntu pour serveur : pas de bureau, tout se fait en ligne de commande. Pour un site, des fichiers partagés ou des conteneurs."
+  },
+  {
+   "nom": "Ubuntu Core",
+   "site": "https://ubuntu.com/core",
+   "texte": "Ubuntu réduit et verrouillé pour les objets connectés. Les applications y sont isolées les unes des autres ; ce n'est pas un système de bureau."
+  },
+  {
+   "nom": "Ubuntu Budgie",
+   "site": "https://ubuntubudgie.org",
+   "texte": "Ubuntu avec le bureau Budgie, simple et élégant."
+  },
+  {
+   "nom": "Ubuntu Cinnamon",
+   "site": "https://ubuntucinnamon.org",
+   "texte": "Ubuntu avec le bureau Cinnamon, proche de la disposition classique de Windows."
+  },
+  {
+   "nom": "Ubuntu Kylin",
+   "site": "https://www.ubuntukylin.com",
+   "texte": "Ubuntu adapté au public chinois. L'interface est d'abord pensée pour le chinois."
+  },
+  {
+   "nom": "Ubuntu MATE",
+   "site": "https://ubuntu-mate.org",
+   "texte": "Ubuntu avec le bureau MATE, classique et peu gourmand. Convient aux ordinateurs un peu anciens."
+  },
+  {
+   "nom": "Ubuntu Studio",
+   "site": "https://ubuntustudio.org",
+   "texte": "Ubuntu pour la création : son, image, vidéo et photo, avec les logiciels déjà installés."
+  },
+  {
+   "nom": "Ubuntu Unity",
+   "site": "https://ubuntuunity.org",
+   "texte": "Ubuntu avec le bureau Unity, celui qu'Ubuntu utilisait avant 2017."
+  },
+  {
+   "nom": "Edubuntu",
+   "site": "https://www.edubuntu.org",
+   "texte": "Ubuntu pour l'école et la famille, avec des logiciels éducatifs déjà installés."
+  },
+  {
+   "nom": "Kubuntu",
+   "site": "https://kubuntu.org",
+   "texte": "Ubuntu avec le bureau KDE Plasma, très réglable et d'allure proche de Windows."
+  },
+  {
+   "nom": "Lubuntu",
+   "site": "https://lubuntu.me",
+   "texte": "Ubuntu très léger avec le bureau LXQt. Pour les ordinateurs anciens ou peu puissants."
+  },
+  {
+   "nom": "Xubuntu",
+   "site": "https://xubuntu.org",
+   "texte": "Ubuntu léger avec le bureau Xfce, simple et rapide."
+  },
+  {
+   "nom": "Linux Mint",
+   "site": "https://linuxmint.com",
+   "texte": "Un Linux de bureau basé sur Ubuntu, pensé pour être familier quand on vient de Windows. Souvent conseillé aux débutants."
+  },
+  {
+   "nom": "Debian",
+   "site": "https://www.debian.org",
+   "texte": "Un système libre, stable et universel, tenu par des bénévoles depuis 1993. Ubuntu et beaucoup d'autres en sont issus."
+  },
+  {
+   "nom": "Fedora",
+   "site": "https://fedoraproject.org",
+   "texte": "Un Linux récent et soigné, soutenu par Red Hat. Il adopte tôt les nouveautés."
+  },
+  {
+   "nom": "Arch Linux",
+   "site": "https://archlinux.org",
+   "texte": "Un Linux minimal, toujours à jour, que l'on construit soi-même. L'installation se fait surtout en ligne de commande : pour utilisateurs avertis."
+  },
+  {
+   "nom": "AlmaLinux",
+   "site": "https://almalinux.org",
+   "texte": "Un équivalent gratuit de Red Hat Enterprise Linux, suivi pendant des années. Surtout pour les serveurs et l'entreprise."
+  },
+  {
+   "nom": "Alpine Linux",
+   "site": "https://www.alpinelinux.org",
+   "texte": "Un Linux minuscule, orienté sécurité. Très utilisé pour les conteneurs, les routeurs et les petits serveurs."
+  },
+  {
+   "nom": "antiX",
+   "site": "https://antixlinux.com",
+   "texte": "Un Linux rapide et léger, basé sur Debian, pour redonner vie aux très vieux PC."
+  },
+  {
+   "nom": "Archcraft",
+   "site": "https://archcraft.io",
+   "texte": "Arch Linux prêt à l'emploi avec un bureau minimaliste et décoré. Pour qui aime piloter au clavier."
+  },
+  {
+   "nom": "Artix Linux",
+   "site": "https://artixlinux.org",
+   "texte": "Arch Linux sans systemd, avec un autre système de démarrage au choix. Pour utilisateurs avertis."
+  },
+  {
+   "nom": "Athena OS",
+   "site": "https://athenaos.org",
+   "texte": "Un système pour apprendre et pratiquer la sécurité informatique. Pour utilisateurs avertis."
+  },
+  {
+   "nom": "Batocera",
+   "site": "https://batocera.org",
+   "texte": "Transforme un PC en console de jeux rétro. Fonctionne directement depuis la clé ; les jeux sont à fournir soi-même."
+  },
+  {
+   "nom": "BigLinux",
+   "site": "https://www.biglinux.com.br",
+   "texte": "Un Linux brésilien simple à utiliser, basé sur Manjaro, avec le bureau KDE Plasma."
+  },
+  {
+   "nom": "Bodhi",
+   "site": "https://www.bodhilinux.com",
+   "texte": "Un Linux léger basé sur Ubuntu, avec son propre bureau, Moksha. Convient aux machines modestes.",
+   "titre": "Bodhi Linux"
+  },
+  {
+   "nom": "CachyOS",
+   "site": "https://cachyos.org",
+   "texte": "Arch Linux réglé pour la vitesse, avec une installation facile. Apprécié pour le jeu et les PC récents."
+  },
+  {
+   "nom": "CentOS Stream",
+   "site": "https://www.centos.org/centos-stream/",
+   "texte": "La version de Red Hat Enterprise Linux en préparation. Surtout pour tester et développer sur serveur."
+  },
+  {
+   "nom": "Chimera Linux",
+   "site": "https://chimera-linux.org",
+   "texte": "Un Linux indépendant qui utilise les outils de FreeBSD. Projet original, pour curieux avertis."
+  },
+  {
+   "nom": "Crunchbangplusplus",
+   "site": "https://crunchbangplusplus.org",
+   "texte": "Debian avec un bureau Openbox très sobre. Léger et rapide.",
+   "titre": "CrunchBang++"
+  },
+  {
+   "nom": "Devuan",
+   "site": "https://www.devuan.org",
+   "texte": "Debian sans systemd, avec un système de démarrage classique."
+  },
+  {
+   "nom": "DragonFlyBSD",
+   "site": "https://www.dragonflybsd.org",
+   "texte": "Un système de la famille BSD, issu de FreeBSD, avec son propre système de fichiers, HAMMER2. Pour experts."
+  },
+  {
+   "nom": "EasyOS",
+   "site": "https://easyos.org",
+   "texte": "Un système expérimental à base de conteneurs, par le créateur de Puppy Linux. Fait pour tourner sur une clé."
+  },
+  {
+   "nom": "EndeavourOS",
+   "site": "https://endeavouros.com",
+   "texte": "Arch Linux avec un installateur simple et une communauté accueillante. Reste proche du terminal."
+  },
+  {
+   "nom": "Endless OS",
+   "site": "https://en.wikipedia.org/wiki/Endless_OS",
+   "texte": "Un système très simple, pensé pour l'école et les lieux sans Internet : beaucoup de contenus sont déjà inclus."
+  },
+  {
+   "nom": "FreeBSD",
+   "site": "https://www.freebsd.org",
+   "texte": "Un système de la famille Unix, solide et bien documenté, surtout utilisé sur serveur. Ce n'est pas un Linux."
+  },
+  {
+   "nom": "FreeDOS",
+   "site": "https://www.freedos.org",
+   "texte": "Un système libre compatible avec MS-DOS. Pour les vieux jeux, les vieux logiciels ou la mise à jour d'un BIOS."
+  },
+  {
+   "nom": "Garuda Linux",
+   "site": "https://garudalinux.org",
+   "texte": "Arch Linux tourné vers le jeu, avec une apparence très travaillée. Demande un PC assez récent."
+  },
+  {
+   "nom": "Gentoo",
+   "site": "https://www.gentoo.org",
+   "texte": "Un Linux où les programmes peuvent être compilés sur mesure pour sa machine. Long à installer, pour experts."
+  },
+  {
+   "nom": "GhostBSD",
+   "site": "https://www.ghostbsd.org",
+   "texte": "FreeBSD avec un bureau prêt à l'emploi. Le moyen le plus simple de découvrir BSD."
+  },
+  {
+   "nom": "GNOME OS",
+   "site": "https://os.gnome.org",
+   "texte": "Un système de démonstration pour essayer le bureau GNOME en avance. Pas conseillé comme système principal."
+  },
+  {
+   "nom": "GoboLinux",
+   "site": "https://gobolinux.org",
+   "texte": "Un Linux qui range chaque programme dans son propre dossier. Projet original, pour curieux."
+  },
+  {
+   "nom": "Guix",
+   "site": "https://guix.gnu.org",
+   "texte": "Un système du projet GNU, entièrement libre et décrit dans des fichiers de configuration. Pour utilisateurs avertis.",
+   "titre": "GNU Guix"
+  },
+  {
+   "nom": "Haiku",
+   "site": "https://www.haiku-os.org",
+   "texte": "Un système libre inspiré de BeOS, rapide et original. Ce n'est pas un Linux."
+  },
+  {
+   "nom": "KDE neon",
+   "site": "https://neon.kde.org",
+   "texte": "La dernière version du bureau KDE Plasma sur une base Ubuntu stable."
+  },
+  {
+   "nom": "KolibriOS",
+   "site": "https://kolibrios.org",
+   "texte": "Un système minuscule, écrit en assembleur, qui démarre en quelques secondes. Pour la curiosité."
+  },
+  {
+   "nom": "Linux Lite",
+   "site": "https://www.linuxliteos.com",
+   "texte": "Un Linux léger et simple, basé sur Ubuntu, pensé pour quitter Windows."
+  },
+  {
+   "nom": "LMDE",
+   "site": "https://linuxmint.com",
+   "texte": "Linux Mint construit directement sur Debian, au lieu d'Ubuntu."
+  },
+  {
+   "nom": "MX Linux",
+   "site": "https://mxlinux.org",
+   "texte": "Un Linux basé sur Debian, stable et plutôt léger, avec de bons outils de réglage."
+  },
+  {
+   "nom": "Mageia",
+   "site": "https://www.mageia.org",
+   "texte": "Un Linux communautaire, héritier de Mandriva, avec un centre de contrôle complet."
+  },
+  {
+   "nom": "Manjaro",
+   "site": "https://manjaro.org",
+   "texte": "Arch Linux rendu plus accessible, avec des mises à jour mieux testées."
+  },
+  {
+   "nom": "NetBSD",
+   "site": "https://www.netbsd.org",
+   "texte": "Un système BSD connu pour fonctionner sur presque toutes les machines. Pour experts."
+  },
+  {
+   "nom": "Nitrux",
+   "site": "https://nxos.org",
+   "texte": "Un Linux au bureau original, basé sur Debian, dont le système est protégé en écriture."
+  },
+  {
+   "nom": "NixOS",
+   "site": "https://nixos.org",
+   "texte": "Un Linux entièrement décrit dans un fichier de configuration : on peut le refaire à l'identique ou revenir en arrière. Pour utilisateurs avertis."
+  },
+  {
+   "nom": "Nobara",
+   "site": "https://nobaraproject.org",
+   "texte": "Fedora réglé pour le jeu et la création, par l'auteur de Proton-GE."
+  },
+  {
+   "nom": "Nwg-shell",
+   "site": "https://nwg-piotr.github.io/nwg-shell/",
+   "texte": "Un bureau léger pour Wayland, piloté au clavier.",
+   "titre": "nwg-shell"
+  },
+  {
+   "nom": "OpenBSD",
+   "site": "https://www.openbsd.org",
+   "texte": "Un système BSD réputé pour sa sécurité. Surtout pour les pare-feu et serveurs, pour experts."
+  },
+  {
+   "nom": "OpenIndiana",
+   "site": "https://www.openindiana.org",
+   "texte": "Un système libre de la famille Solaris. Pour serveurs et curieux avertis."
+  },
+  {
+   "nom": "openSUSE",
+   "site": "https://www.opensuse.org",
+   "texte": "Un Linux européen complet, connu pour son outil de réglage YaST. Existe en version stable et en version toujours à jour."
+  },
+  {
+   "nom": "Parrot",
+   "site": "https://www.parrotsec.org",
+   "texte": "Un système basé sur Debian pour la sécurité informatique et la vie privée.",
+   "titre": "Parrot OS"
+  },
+  {
+   "nom": "Peppermint",
+   "site": "https://peppermintos.com",
+   "texte": "Un Linux léger et sobre, basé sur Debian, où l'on n'installe que le nécessaire.",
+   "titre": "Peppermint OS"
+  },
+  {
+   "nom": "Pop!",
+   "site": "https://system76.com/pop",
+   "texte": "Un Linux basé sur Ubuntu, fait par le constructeur System76. Apprécié des développeurs et des joueurs.",
+   "titre": "Pop!_OS"
+  },
+  {
+   "nom": "PorteuX",
+   "site": "https://github.com/porteux/porteux",
+   "texte": "Un Linux très léger et portable, basé sur Slackware, qui tourne depuis une clé."
+  },
+  {
+   "nom": "Primtux",
+   "site": "https://primtux.fr",
+   "texte": "Un système français pour l'école primaire, avec des logiciels éducatifs et une interface par âge.",
+   "titre": "PrimTux"
+  },
+  {
+   "nom": "Pureos",
+   "site": "https://pureos.net",
+   "texte": "Un Linux entièrement libre, tourné vers la vie privée, fait par Purism.",
+   "titre": "PureOS"
+  },
+  {
+   "nom": "Q4OS",
+   "site": "https://q4os.org",
+   "texte": "Un Linux léger basé sur Debian, d'allure proche de Windows. Convient aux vieux PC."
+  },
+  {
+   "nom": "ReactOS",
+   "site": "https://reactos.org",
+   "texte": "Un système libre qui cherche à faire tourner les programmes Windows. Encore expérimental."
+  },
+  {
+   "nom": "Rebornos",
+   "site": "https://rebornos.org",
+   "texte": "Arch Linux avec un installateur qui propose de nombreux bureaux.",
+   "titre": "RebornOS"
+  },
+  {
+   "nom": "Rocky Linux",
+   "site": "https://rockylinux.org",
+   "texte": "Un équivalent gratuit de Red Hat Enterprise Linux, pour les serveurs et l'entreprise."
+  },
+  {
+   "nom": "Siduction",
+   "site": "https://siduction.org",
+   "texte": "Un système de bureau basé sur la version instable de Debian. Pour utilisateurs avertis.",
+   "titre": "siduction"
+  },
+  {
+   "nom": "Slackware",
+   "site": "http://www.slackware.com",
+   "texte": "L'un des plus anciens Linux encore suivis, simple et traditionnel. Pour utilisateurs avertis."
+  },
+  {
+   "nom": "Slax",
+   "site": "https://www.slax.org",
+   "texte": "Un Linux tout petit qui tourne depuis une clé USB, sans installation."
+  },
+  {
+   "nom": "Slint",
+   "site": "",
+   "texte": "Un Linux basé sur Slackware, accessible aux personnes aveugles et disponible en français."
+  },
+  {
+   "nom": "Solus",
+   "site": "https://getsol.us",
+   "texte": "Un Linux de bureau indépendant, simple et toujours à jour."
+  },
+  {
+   "nom": "SparkyLinux",
+   "site": "https://sparkylinux.org",
+   "texte": "Un Linux rapide basé sur Debian, avec plusieurs bureaux au choix."
+  },
+  {
+   "nom": "SpiralLinux",
+   "site": "https://spirallinux.github.io",
+   "texte": "Debian déjà réglé pour être agréable dès l'installation."
+  },
+  {
+   "nom": "Tiny Core",
+   "site": "http://tinycorelinux.net",
+   "texte": "L'un des plus petits Linux du monde : quelques dizaines de Mo. Pour utilisateurs avertis."
+  },
+  {
+   "nom": "TUXEDO OS",
+   "site": "https://www.tuxedocomputers.com/os",
+   "texte": "Un Linux basé sur Ubuntu avec KDE Plasma, par le fabricant allemand d'ordinateurs TUXEDO."
+  },
+  {
+   "nom": "Vanilla OS",
+   "site": "https://vanillaos.org",
+   "texte": "Un Linux dont le système est protégé en écriture, donc difficile à casser."
+  },
+  {
+   "nom": "Void",
+   "site": "https://voidlinux.org",
+   "texte": "Un Linux indépendant, rapide, sans systemd et toujours à jour. Pour utilisateurs avertis.",
+   "titre": "Void Linux"
+  },
+  {
+   "nom": "VX Linux",
+   "site": "https://github.com/vxlinux",
+   "texte": "Void Linux avec le bureau KDE Plasma déjà prêt."
+  },
+  {
+   "nom": "Zorin",
+   "site": "https://zorin.com/os/",
+   "texte": "Un Linux basé sur Ubuntu, très soigné, qui peut prendre l'allure de Windows. Bon choix pour débuter.",
+   "titre": "Zorin OS"
+  },
+  {
+   "nom": "OPNsense",
+   "site": "https://opnsense.org",
+   "texte": "Un pare-feu et routeur libre, basé sur FreeBSD, réglé depuis une page web. S'installe sur un PC qui protège tout le réseau ; il lui faut en général deux prises réseau."
+  },
+  {
+   "nom": "OpenWrt",
+   "site": "https://openwrt.org",
+   "texte": "Un système libre pour routeurs, très réglable. Cette version transforme un PC en routeur."
+  },
+  {
+   "nom": "IPFire",
+   "site": "https://www.ipfire.org",
+   "texte": "Un pare-feu libre basé sur Linux, réglé depuis une page web. Simple et sûr pour la maison ou une petite entreprise."
+  },
+  {
+   "nom": "VyOS",
+   "site": "https://vyos.io",
+   "texte": "Un routeur et pare-feu professionnel, réglé en ligne de commande. La version proposée est celle du jour, pas une version stable."
+  },
+  {
+   "nom": "Proxmox VE",
+   "site": "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview",
+   "texte": "Transforme un PC en serveur de machines virtuelles et de conteneurs, géré depuis une page web."
+  },
+  {
+   "nom": "Proxmox Backup Server",
+   "site": "https://www.proxmox.com/en/products/proxmox-backup-server/overview",
+   "texte": "Un serveur de sauvegarde pour les machines virtuelles et les conteneurs, surtout ceux de Proxmox VE."
+  },
+  {
+   "nom": "Proxmox Mail Gateway",
+   "site": "https://www.proxmox.com/en/products/proxmox-mail-gateway/overview",
+   "texte": "Un filtre placé devant un serveur de courrier, contre le spam et les virus."
+  },
+  {
+   "nom": "XCP-ng",
+   "site": "https://xcp-ng.org",
+   "texte": "Un serveur de machines virtuelles libre, issu de XenServer."
+  },
+  {
+   "nom": "TrueNAS",
+   "site": "https://www.truenas.com",
+   "texte": "Transforme un PC en serveur de stockage (NAS), avec le système de fichiers ZFS. Il faut un disque pour le système et d'autres pour les données."
+  },
+  {
+   "nom": "OpenMediaVault",
+   "site": "https://www.openmediavault.org",
+   "texte": "Un serveur de stockage (NAS) simple, basé sur Debian, réglé depuis une page web. Accepte le matériel modeste."
+  },
+  {
+   "nom": "Home Assistant OS",
+   "site": "https://www.home-assistant.io",
+   "texte": "Le système de domotique libre : il relie lampes, capteurs et appareils de marques différentes, en gardant tout à la maison."
+  },
+  {
+   "nom": "Tails",
+   "site": "https://tails.net",
+   "texte": "Un système qui démarre depuis la clé, passe par le réseau Tor et ne laisse pas de trace sur l'ordinateur. Pour protéger son anonymat."
+  },
+  {
+   "nom": "Kali Linux",
+   "site": "https://www.kali.org",
+   "texte": "Le système de référence pour tester la sécurité des réseaux et des ordinateurs. À n'utiliser que sur ses propres machines ou avec autorisation."
+  },
+  {
+   "nom": "SystemRescue",
+   "site": "https://www.system-rescue.org",
+   "texte": "Une clé de dépannage : réparer un PC qui ne démarre plus, récupérer des fichiers, vérifier les disques."
+  },
+  {
+   "nom": "GParted Live",
+   "site": "https://gparted.org",
+   "texte": "Pour redimensionner, créer ou supprimer les partitions d'un disque, en dehors du système installé."
+  },
+  {
+   "nom": "Clonezilla Live",
+   "site": "https://clonezilla.org",
+   "texte": "Copie un disque entier vers un autre ou vers une sauvegarde. Puissant, avec des menus en mode texte."
+  },
+  {
+   "nom": "Rescuezilla",
+   "site": "https://rescuezilla.com",
+   "texte": "Sauvegarde et restaure un disque entier avec une interface graphique simple. Compatible avec les sauvegardes de Clonezilla."
+  },
+  {
+   "nom": "Raspberry Pi OS",
+   "site": "https://www.raspberrypi.com/software/",
+   "texte": "Le système officiel du Raspberry Pi, basé sur Debian. Le meilleur choix pour débuter."
+  },
+  {
+   "nom": "Raspberry Pi ",
+   "site": "https://www.kali.org/get-kali/",
+   "texte": "Kali Linux pour Raspberry Pi : un système pour tester la sécurité des réseaux. À n'utiliser que sur ses propres machines ou avec autorisation.",
+   "titre": "Kali Linux"
+  },
+  {
+   "nom": "Apertis",
+   "site": "https://www.apertis.org",
+   "texte": "Un système basé sur Debian pour l'électronique embarquée, surtout l'automobile. Pour les industriels."
+  },
+  {
+   "nom": "RISC OS",
+   "site": "https://www.riscosopen.org",
+   "texte": "Le système historique des ordinateurs Acorn, des années 1980. Minuscule et rapide, pour la curiosité."
+  },
+  {
+   "nom": "Ultramarine",
+   "site": "https://ultramarine-linux.org",
+   "texte": "Un Linux de bureau basé sur Fedora, réglé pour être agréable dès le départ."
+  },
+  {
+   "nom": "Bass ",
+   "site": "https://bassos.navotpala.tech",
+   "texte": "Une version d'Android pour Raspberry Pi, faite pour les tablettes, les bornes et les postes fixes. Certaines éditions sont limitées à 30 jours sans licence."
+  },
+  {
+   "nom": "Armbian",
+   "site": "https://www.armbian.com",
+   "texte": "Un Debian ou Ubuntu léger, adapté aux petites cartes électroniques."
+  },
+  {
+   "nom": "DietPi",
+   "site": "https://dietpi.com",
+   "texte": "Un Debian très allégé, avec un menu qui installe des logiciels de serveur en quelques touches. Sans bureau au départ."
+  },
+  {
+   "nom": "LibreELEC",
+   "site": "https://libreelec.tv",
+   "texte": "Transforme le Raspberry Pi en lecteur multimédia pour la télévision, avec Kodi."
+  },
+  {
+   "nom": "OSMC",
+   "site": "https://osmc.tv",
+   "texte": "Un lecteur multimédia pour la télévision, basé sur Kodi et Debian."
+  },
+  {
+   "nom": "Volumio",
+   "site": "https://volumio.com",
+   "texte": "Un lecteur de musique de qualité pour chaîne hi-fi, commandé depuis le téléphone ou le navigateur."
+  },
+  {
+   "nom": "moOde",
+   "site": "https://moodeaudio.org",
+   "texte": "Un lecteur de musique libre pour chaîne hi-fi, commandé depuis le navigateur."
+  },
+  {
+   "nom": "piCorePlayer",
+   "site": "https://www.picoreplayer.org",
+   "texte": "Un tout petit lecteur de musique en réseau, compatible avec Squeezebox et Lyrion Music Server."
+  },
+  {
+   "nom": "RetroPie",
+   "site": "https://retropie.org.uk",
+   "texte": "Transforme le Raspberry Pi en console de jeux rétro. Les jeux sont à fournir soi-même."
+  },
+  {
+   "nom": "Recalbox",
+   "site": "https://www.recalbox.com",
+   "texte": "Une console de jeux rétro d'origine française, simple à installer. Les jeux sont à fournir soi-même."
+  },
+  {
+   "nom": "OctoPi",
+   "site": "https://octoprint.org",
+   "texte": "Commande une imprimante 3D à distance depuis le navigateur, avec OctoPrint."
+  },
+  {
+   "nom": "OctoPi-Klipper",
+   "site": "https://octoprint.org",
+   "texte": "Commande une imprimante 3D depuis le navigateur avec OctoPrint, et Klipper pour des impressions plus rapides."
+  },
+  {
+   "nom": "MainsailOS",
+   "site": "https://docs.mainsail.xyz/mainsailos/",
+   "texte": "Commande une imprimante 3D équipée de Klipper, depuis l'interface web Mainsail."
+  },
+  {
+   "nom": "SimplyPrint",
+   "site": "https://simplyprint.io",
+   "texte": "Relie une ou plusieurs imprimantes 3D au service en ligne SimplyPrint. Demande un compte."
+  },
+  {
+   "nom": "Repetier-Server",
+   "site": "https://www.repetier-server.com",
+   "texte": "Un serveur pour commander plusieurs imprimantes 3D depuis le navigateur."
+  },
+  {
+   "nom": "PrintWatch",
+   "site": "https://printpal.io",
+   "texte": "OctoPrint avec une surveillance automatique des impressions 3D par caméra."
+  },
+  {
+   "nom": "DuetPi",
+   "site": "https://docs.duet3d.com",
+   "texte": "Le système pour les imprimantes 3D et machines équipées d'une carte de commande Duet."
+  },
+  {
+   "nom": "OpenCCU",
+   "site": "https://openccu.de",
+   "texte": "Une centrale domotique pour les appareils HomeMatic et homematic IP."
+  },
+  {
+   "nom": "nymea",
+   "site": "https://nymea.io",
+   "texte": "Une plateforme libre de domotique et de gestion de l'énergie."
+  },
+  {
+   "nom": "Gladys Assistant",
+   "site": "https://gladysassistant.com",
+   "texte": "Un assistant domotique libre et français, qui garde les données à la maison."
+  },
+  {
+   "nom": "openHABian",
+   "site": "https://www.openhab.org",
+   "texte": "Le système de domotique libre openHAB, déjà installé et réglé."
+  },
+  {
+   "nom": "Homebridge",
+   "site": "https://homebridge.io",
+   "texte": "Fait apparaître dans l'app Maison d'Apple des appareils qui ne sont pas prévus pour."
+  },
+  {
+   "nom": "evcc",
+   "site": "https://evcc.io",
+   "texte": "Recharge la voiture électrique avec le surplus des panneaux solaires."
+  },
+  {
+   "nom": "Homey Self-Hosted Server",
+   "site": "https://homey.app",
+   "texte": "La plateforme domotique Homey à installer chez soi. Demande un compte."
+  },
+  {
+   "nom": "FullpageOS",
+   "site": "https://github.com/guysoft/FullPageOS",
+   "texte": "Affiche une page web en plein écran au démarrage. Pour un tableau d'information ou une borne."
+  },
+  {
+   "nom": "DAKboard",
+   "site": "https://dakboard.com",
+   "texte": "Transforme un écran en tableau familial : agenda, météo et photos. Demande un compte."
+  },
+  {
+   "nom": "Anthias",
+   "site": "https://anthias.screenly.io",
+   "texte": "Un logiciel libre d'affichage dynamique : images, vidéos et pages web sur un écran."
+  },
+  {
+   "nom": "MoodleBox",
+   "site": "https://moodlebox.net",
+   "texte": "Une salle de classe Moodle dans un boîtier, avec son propre Wi-Fi. Fonctionne sans Internet."
+  },
+  {
+   "nom": "FPP ",
+   "site": "https://github.com/FalconChristmas/fpp",
+   "texte": "Falcon Player : pilote des spectacles de lumières synchronisés avec de la musique.",
+   "titre": "Falcon Player (FPP)"
+  },
+  {
+   "nom": "Tournament Manager",
+   "site": "",
+   "texte": "Affichage pour les tournois de robotique VEX : public, stands et terrain."
+  },
+  {
+   "nom": "FreedomBox",
+   "site": "https://freedombox.org",
+   "texte": "Un serveur personnel facile à gérer : fichiers, messagerie et partage, sans passer par de grands services."
+  },
+  {
+   "nom": "LoLa OS",
+   "site": "",
+   "texte": "Un système de bureau à distance pour le jeu, basé sur Debian."
+  },
+  {
+   "nom": "Web3 Pi",
+   "site": "https://www.web3pi.io",
+   "texte": "Fait tourner un nœud Ethereum complet. Demande un disque de 2 To."
+  },
+  {
+   "nom": "SatNOGS",
+   "site": "https://satnogs.org",
+   "texte": "Une station au sol libre pour recevoir les données de satellites et les partager."
+  },
+  {
+   "nom": "ADS-B Feeder",
+   "site": "https://adsb.im",
+   "texte": "Reçoit les signaux des avions et les partage avec les sites de suivi. Demande une clé radio."
+  },
+  {
+   "nom": "Clea OS",
+   "site": "https://clea.ai",
+   "texte": "Un système pour appareils connectés industriels, fait par SECO."
+  },
+  {
+   "nom": "RaspAP",
+   "site": "https://raspap.com",
+   "texte": "Transforme le Raspberry Pi en routeur Wi-Fi, réglé depuis une page web."
+  },
+  {
+   "nom": "eBlockerOS",
+   "site": "https://eblocker.org",
+   "texte": "Bloque les publicités et les traqueurs pour tous les appareils de la maison."
+  },
+  {
+   "nom": "info-beamer",
+   "site": "https://info-beamer.com",
+   "texte": "Affichage dynamique sur écrans, géré en ligne. Demande un compte."
+  },
+  {
+   "nom": "XOGO",
+   "site": "https://www.xogo.io",
+   "texte": "Affichage dynamique sur écrans, géré en ligne. Demande un compte."
+  },
+  {
+   "nom": "Yodeck",
+   "site": "https://www.yodeck.com",
+   "texte": "Affichage dynamique sur écrans, géré en ligne. Demande un compte."
+  },
+  {
+   "nom": "1Play",
+   "site": "https://www.1play.tv",
+   "texte": "Affichage dynamique sur écrans, géré en ligne. Demande un compte."
+  },
+  {
+   "nom": "ScreenlyOS",
+   "site": "https://www.screenly.io",
+   "texte": "Affichage dynamique sur écrans, géré en ligne. Demande un compte."
+  },
+  {
+   "nom": "Linutop",
+   "site": "https://www.linutop.com",
+   "texte": "Un lecteur pour affichage dynamique et bornes, par la société française Linutop."
+  },
+  {
+   "nom": "Fugo",
+   "site": "https://www.fugo.ai",
+   "texte": "Affichage dynamique sur écrans, géré en ligne. Demande un compte."
+  },
+  {
+   "nom": "3DPrinterOS",
+   "site": "https://www.3dprinteros.com",
+   "texte": "Gère un parc d'imprimantes 3D en ligne. Demande un compte."
+  },
+  {
+   "nom": "Android",
+   "site": "https://emteria.com",
+   "texte": "Android pour Raspberry Pi, par emteria. La version gratuite demande un compte.",
+   "titre": "Android (emteria)"
+  },
+  {
+   "nom": "TLXOS",
+   "site": "https://thinlinx.com",
+   "texte": "Transforme le Raspberry Pi en poste léger pour bureau à distance. Payant après 30 jours d'essai."
+  },
+  {
+   "nom": "PINN",
+   "site": "https://github.com/procount/pinn",
+   "texte": "Un installateur qui permet de mettre plusieurs systèmes sur la même carte et de choisir au démarrage."
+  }
+ ],
+ "mots": [
+  {
+   "mot": "netinst",
+   "texte": "Petit installateur : il télécharge le reste pendant l'installation, donc il faut Internet."
+  },
+  {
+   "mot": "installation réseau",
+   "texte": "Petit installateur : il télécharge le reste pendant l'installation, donc il faut Internet."
+  },
+  {
+   "mot": "boot",
+   "texte": "Petit installateur : il télécharge le reste pendant l'installation, donc il faut Internet."
+  },
+  {
+   "mot": "dvd",
+   "texte": "Installateur complet, utilisable sans Internet."
+  },
+  {
+   "mot": "dvd1",
+   "texte": "Installateur complet, utilisable sans Internet."
+  },
+  {
+   "mot": "minimal",
+   "texte": "Version réduite au minimum, sans bureau."
+  },
+  {
+   "mot": "Lite",
+   "texte": "Sans bureau : tout se fait en ligne de commande."
+  },
+  {
+   "mot": "Full",
+   "texte": "Avec les logiciels recommandés déjà installés."
+  },
+  {
+   "mot": "Legacy",
+   "texte": "Ancienne version, encore suivie : pour garder la compatibilité avec un logiciel ou un accessoire."
+  },
+  {
+   "mot": "32-bit",
+   "texte": "Version 32 bits, pour les modèles anciens."
+  },
+  {
+   "mot": "GNOME",
+   "texte": "Bureau GNOME : moderne et épuré."
+  },
+  {
+   "mot": "KDE",
+   "texte": "Bureau KDE Plasma : très réglable, proche de Windows."
+  },
+  {
+   "mot": "plasma",
+   "texte": "Bureau KDE Plasma : très réglable, proche de Windows."
+  },
+  {
+   "mot": "Cinnamon",
+   "texte": "Bureau Cinnamon : classique, proche de Windows."
+  },
+  {
+   "mot": "Xfce",
+   "texte": "Bureau Xfce : simple et léger."
+  },
+  {
+   "mot": "MATE",
+   "texte": "Bureau MATE : classique et léger."
+  },
+  {
+   "mot": "LXQt",
+   "texte": "Bureau LXQt : très léger."
+  },
+  {
+   "mot": "LXDE",
+   "texte": "Bureau LXDE : très léger."
+  },
+  {
+   "mot": "Budgie",
+   "texte": "Bureau Budgie : simple et élégant."
+  },
+  {
+   "mot": "COSMIC",
+   "texte": "Bureau COSMIC : récent, créé par System76."
+  },
+  {
+   "mot": "i3",
+   "texte": "Bureau i3 : fenêtres en mosaïque, au clavier."
+  },
+  {
+   "mot": "Sway",
+   "texte": "Bureau Sway : fenêtres en mosaïque, au clavier."
+  },
+  {
+   "mot": "hyprland",
+   "texte": "Bureau Hyprland : fenêtres en mosaïque, animé."
+  },
+  {
+   "mot": "nano",
+   "texte": "Fonctionne directement sur la clé ou la carte, sans installation."
+  },
+  {
+   "mot": "série",
+   "texte": "Pour un appareil sans écran, piloté par câble série."
+  },
+  {
+   "mot": "handheld",
+   "texte": "Pour les consoles portables, comme le Steam Deck."
+  },
+  {
+   "mot": "testing",
+   "texte": "Version d'essai : des défauts sont possibles."
+  },
+  {
+   "mot": "Nightly",
+   "texte": "Version d'essai du jour : des défauts sont possibles."
+  },
+  {
+   "mot": "devel",
+   "texte": "Version d'essai : des défauts sont possibles."
+  },
+  {
+   "mot": "daily build",
+   "texte": "Version d'essai du jour : des défauts sont possibles."
+  },
+  {
+   "mot": "version d'essai",
+   "texte": "Version d'essai : des défauts sont possibles."
+  },
+  {
+   "mot": "avec bureau",
+   "texte": "Avec un bureau : écran, clavier et souris conseillés."
+  },
+  {
+   "mot": "sans bureau",
+   "texte": "Sans bureau : tout se fait en ligne de commande."
+  }
+ ],
+ "carte": {
+  "texte": "Armbian est un Debian ou un Ubuntu adapté à chaque petite carte électronique. Cette image est faite pour le modèle {nom}, elle ne démarre sur aucun autre.",
+  "site": "https://www.armbian.com/boards/",
+  "sansPage": [
+   "friendlyelec-rk3588"
+  ]
+ }
+}

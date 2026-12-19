@@ -30,6 +30,15 @@ pub fn get(url: &str, headers: &[(&str, &str)]) -> Result<Response> {
 
 pub fn head(url: &str) -> Result<Response> { AGENT.head(url).header("Accept-Encoding", "identity").call().map_err(explain) }
 
+/// Vrai si le lien est mort à coup sûr : fichier supprimé, page web à la place, certificat refusé. Une simple panne ne compte pas.
+pub fn is_dead(url: &str) -> bool {
+    match AGENT.head(url).header("Accept-Encoding", "identity").call() {
+        Ok(r) => matches!(r.status().as_u16(), 404 | 410) || r.status() == 200 && header(&r, "content-type").is_some_and(|t| t.starts_with("text/html")),
+        Err(ureq::Error::Io(e)) => e.to_string().to_lowercase().contains("certificate"),
+        Err(e) => e.to_string().to_lowercase().contains("certificate"),
+    }
+}
+
 pub fn header<'a>(response: &'a Response, name: &str) -> Option<&'a str> { response.headers().get(name)?.to_str().ok() }
 pub fn length(response: &Response) -> Option<u64> { header(response, "content-length")?.parse().ok().filter(|n| *n > 0) }
 

@@ -59,7 +59,7 @@ svg.signe { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wi
 #volet { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 30px 26px 18px; }
 #volet.travail { padding: 64px 34px 26px; gap: 10px; align-items: flex-start; }
 .onglets { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--filet) 60%, transparent); }
-.onglets button { flex: 1 0 auto; height: 30px; padding: 0 6px; border-radius: 8px; text-align: center; white-space: nowrap; }
+.onglets button { flex: 1 0 auto; height: 30px; padding: 0 3px; border-radius: 8px; text-align: center; white-space: nowrap; }
 .onglets [aria-selected=true] { background: var(--onglet); color: var(--cuivre); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
 #volet > .champ { flex: none; }
 .champ { flex: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; background: var(--carte); border: 1px solid var(--filet); }
@@ -76,8 +76,12 @@ svg.signe { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wi
 .liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px; margin: -2px; scrollbar-width: thin; }
 .carte {
   display: flex; align-items: center; gap: 14px; width: 100%; padding: 9px; border-radius: 13px; background: var(--carte);
-  border: 1px solid var(--filet); flex: none; min-height: 64px; content-visibility: auto; contain-intrinsic-height: 64px;
+  border: 1px solid var(--filet); flex: none; min-height: 64px;
 }
+.duo { position: relative; flex: none; content-visibility: auto; contain-intrinsic-height: 64px; }
+.duo .carte { padding-right: 52px; }
+.info { position: absolute; right: 8px; top: 50%; translate: 0 -50%; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-size: 21px; color: var(--gris); }
+.info:hover { color: var(--cuivre); background: color-mix(in srgb, var(--cuivre) 12%, transparent); }
 .carte:hover:not(:disabled), .carte.choisie { border-color: var(--cuivre); }
 .carte.choisie { box-shadow: inset 0 0 0 1px var(--cuivre); }
 .carte:disabled { opacity: .6; }
@@ -122,5 +126,13 @@ dialog { width: 440px; padding: 24px; border: 1px solid var(--filet); border-rad
 dialog::backdrop { background: rgb(0 0 0 / .4); }
 dialog h1 { font-size: 21px; overflow-wrap: anywhere; }
 dialog p { margin-top: 12px; overflow-wrap: anywhere; }
+dialog .tete { display: flex; gap: 14px; align-items: center; }
+dialog p.grand { font-size: 15px; line-height: 1.5; margin-top: 16px; }
+dialog ul { margin: 12px 0 0; padding-left: 18px; }
+dialog li { margin-top: 4px; }
+dialog li::marker { color: var(--cuivre); }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 16px 0 0; font-size: 13px; color: var(--gris); }
+dialog dd { margin: 0; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.externe { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
 dialog .rangee { margin-top: 22px; justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { #rosace .trait { transition: none; } .roue { animation-duration: 3s; } }

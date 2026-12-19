@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Notice de ForgeDisk 1.2</title><meta name="author" content="sebus066">
+<html lang="fr"><head><meta charset="utf-8"><title>Notice de ForgeDisk 1.3</title><meta name="author" content="sebus066">
 <style>
 @page{size:210mm 297mm;margin:0}
 :root{--cuivre:#a3481f;--encre:#3a1406;--texte:#262120;--gris:#655e5a;--filet:#e0d8d2;--fond:#f7f3ef}
@@ -45,11 +45,18 @@ th:last-child,td:last-child{padding-right:0}
 .som li{margin:0;padding:0;border-bottom:.2mm solid var(--filet)}
 .som a{display:flex;justify-content:space-between;padding:2.3mm 0;color:var(--texte);font-size:11pt}
 .som a span{color:var(--cuivre);font-variant-numeric:tabular-nums}
+/* Liste des systèmes */
+.liste{font-size:8.3pt;line-height:1.36;margin:0 0 3mm;table-layout:fixed}
+.liste td{padding:1.25mm 4mm 1.25mm 0}
+.liste td:last-child{color:var(--gris);font-size:7.6pt;overflow-wrap:anywhere}
+.famille{margin:4mm 0 2mm}
+.cartes{display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,1fr);column-gap:6mm;font-size:8.3pt;line-height:1.3}
+.cartes a{color:var(--texte);padding:.75mm 0;border-bottom:.2mm solid var(--filet)}
 </style></head><body>
 
 <section class="couv"><svg class="rosace" data-trait=".35"></svg>
 <h1>ForgeDisk</h1><p class="sous">Notice d'utilisation<br>Flasher une clé USB ou une carte SD, sur Mac, Windows et Linux</p>
-<div class="bas"><span>Version 1.2</span><span>Décembre 2026</span></div></section>
+<div class="bas"><span>Version 1.3</span><span>Décembre 2026</span></div></section>
 
 <section><h2>Sommaire</h2>
 <ul class="som" id="som"></ul>
@@ -64,23 +71,23 @@ th:last-child,td:last-child{padding-right:0}
 <p class="chapo">Les fichiers sont sur la page <a href="https://github.com/sebus066/ForgeDisk/releases">Releases</a> du dépôt GitHub. Le dépôt est privé : il faut y être invité et connecté.</p>
 <h3>Mac</h3>
 <p>Pour les Mac à puce Apple, avec macOS 14 ou plus récent.</p>
-<ol><li>Télécharger <code>ForgeDisk_1.2.0_mac_arm64.zip</code> et l'ouvrir.</li><li>Glisser ForgeDisk dans le dossier Applications, puis l'ouvrir.</li><li>Si macOS bloque l'ouverture : Réglages Système, « Confidentialité et sécurité », puis « Ouvrir quand même ».</li></ol>
+<ol><li>Télécharger <code>ForgeDisk_1.3.0_mac_arm64.zip</code> et l'ouvrir.</li><li>Glisser ForgeDisk dans le dossier Applications, puis l'ouvrir.</li><li>Si macOS bloque l'ouverture : Réglages Système, « Confidentialité et sécurité », puis « Ouvrir quand même ».</li></ol>
 <p>Le blocage vient de ce que l'app n'est pas validée par Apple. Il n'apparaît qu'à la première ouverture.</p>
 <h3>Windows 10 et 11</h3>
-<ol><li>Télécharger <code>ForgeDisk_1.2.0_x64-setup.exe</code> et l'ouvrir.</li><li>Si un écran bleu « Windows a protégé votre ordinateur » s'affiche : « Informations complémentaires », puis « Exécuter quand même ».</li><li>Suivre l'installation, puis ouvrir ForgeDisk depuis le menu Démarrer.</li><li>Accepter la demande d'autorisation. Windows la pose à chaque ouverture, car écrire directement sur un disque exige les droits administrateur.</li></ol>
+<ol><li>Télécharger <code>ForgeDisk_1.3.0_x64-setup.exe</code> et l'ouvrir.</li><li>Si un écran bleu « Windows a protégé votre ordinateur » s'affiche : « Informations complémentaires », puis « Exécuter quand même ».</li><li>Suivre l'installation, puis ouvrir ForgeDisk depuis le menu Démarrer.</li><li>Accepter la demande d'autorisation. Windows la pose à chaque ouverture, car écrire directement sur un disque exige les droits administrateur.</li></ol>
 <div class="note"><b>Vérifier un fichier téléchargé</b>La page Releases contient <code>SHA256SUMS.txt</code>, la liste des empreintes. Pour calculer celle d'un fichier : <code>shasum -a 256 fichier</code> sur Mac, <code>Get-FileHash fichier</code> dans PowerShell, <code>sha256sum fichier</code> sous Linux.</div>
 </section>
 
 <section data-titre="Installer sur Linux"><h2>Installer sur Linux</h2>
 <p class="chapo">Prévu pour Ubuntu 22.04, Debian 12 et les systèmes plus récents, sur processeur Intel, AMD ou ARM 64 bits.</p>
 <table><tr><th>Système</th><th>Intel et AMD</th><th>ARM 64 bits</th></tr>
-<tr><td>Ubuntu, Debian, Mint</td><td><code>ForgeDisk_1.2.0_amd64.deb</code></td><td><code>ForgeDisk_1.2.0_arm64.deb</code></td></tr>
-<tr><td>Fedora</td><td><code>ForgeDisk-1.2.0-1.x86_64.rpm</code></td><td><code>ForgeDisk-1.2.0-1.aarch64.rpm</code></td></tr>
-<tr><td>Autres</td><td><code>ForgeDisk_1.2.0_amd64.AppImage</code></td><td><code>ForgeDisk_1.2.0_aarch64.AppImage</code></td></tr></table>
-<h3>Ubuntu, Debian et Mint</h3><pre>sudo apt install ./ForgeDisk_1.2.0_amd64.deb</pre>
-<h3>Fedora</h3><pre>sudo dnf install ./ForgeDisk-1.2.0-1.x86_64.rpm</pre>
-<h3>AppImage</h3><p>Rien à installer : rendre le fichier exécutable, puis l'ouvrir.</p><pre>chmod +x ForgeDisk_1.2.0_amd64.AppImage
-./ForgeDisk_1.2.0_amd64.AppImage</pre>
+<tr><td>Ubuntu, Debian, Mint</td><td><code>ForgeDisk_1.3.0_amd64.deb</code></td><td><code>ForgeDisk_1.3.0_arm64.deb</code></td></tr>
+<tr><td>Fedora</td><td><code>ForgeDisk-1.3.0-1.x86_64.rpm</code></td><td><code>ForgeDisk-1.3.0-1.aarch64.rpm</code></td></tr>
+<tr><td>Autres</td><td><code>ForgeDisk_1.3.0_amd64.AppImage</code></td><td><code>ForgeDisk_1.3.0_aarch64.AppImage</code></td></tr></table>
+<h3>Ubuntu, Debian et Mint</h3><pre>sudo apt install ./ForgeDisk_1.3.0_amd64.deb</pre>
+<h3>Fedora</h3><pre>sudo dnf install ./ForgeDisk-1.3.0-1.x86_64.rpm</pre>
+<h3>AppImage</h3><p>Rien à installer : rendre le fichier exécutable, puis l'ouvrir.</p><pre>chmod +x ForgeDisk_1.3.0_amd64.AppImage
+./ForgeDisk_1.3.0_amd64.AppImage</pre>
 <p>Si elle ne s'ouvre pas, il manque souvent la bibliothèque FUSE 2 : paquet <code>libfuse2</code>, ou <code>libfuse2t64</code> depuis Ubuntu 24.04.</p>
 <h3>Pour préparer des clés Windows</h3><p>Les ISO récentes demandent l'outil gratuit wimlib : <code>sudo apt install wimtools</code> sur Debian, Ubuntu et Mint, <code>sudo dnf install wimlib-utils</code> sur Fedora.</p>
 </section>
@@ -89,14 +96,24 @@ th:last-child,td:last-child{padding-right:0}
 <p class="chapo">L'image est le système à mettre sur la clé. ForgeDisk en propose plus de mille, rangés par usage.</p>
 <figure class="moyen"><img src="../captures/choisir.png" alt="La liste des systèmes"><figcaption>La liste des systèmes. Les captures de cette notice montrent des exemples.</figcaption></figure>
 <table><tr><th style="width:34mm">Onglet</th><th>Contenu</th></tr>
-<tr><td><b>PC</b></td><td>Ubuntu, Linux Mint, Debian, Fedora, Arch et une trentaine d'autres, pour PC et Mac Intel</td></tr>
+<tr><td><b>PC</b></td><td>Ubuntu, Linux Mint, Debian, Fedora, Arch et beaucoup d'autres, pour PC et Mac Intel</td></tr>
 <tr><td><b>Windows</b></td><td>Pages officielles de Microsoft et préparation de la clé, voir page <span data-page="Préparer une clé Windows"></span></td></tr>
 <tr><td><b>Raspberry Pi</b></td><td>Le catalogue officiel de Raspberry Pi</td></tr>
-<tr><td><b>Cartes</b></td><td>Orange Pi, Banana Pi, Rock, Odroid et d'autres, avec Armbian</td></tr>
+<tr><td><b>Orange Pi &amp; co</b></td><td>Orange Pi, Banana Pi, Rock, Odroid et d'autres, avec Armbian</td></tr>
 <tr><td><b>Réseau</b></td><td>Pare-feu, routeurs et serveurs : OPNsense, OpenWrt, IPFire, Proxmox, TrueNAS…</td></tr>
 <tr><td><b>Outils</b></td><td>Dépannage et sécurité : GParted, Clonezilla, Rescuezilla, SystemRescue, Tails, Kali</td></tr>
 <tr><td><b>Lien</b>, <b>Fichier</b></td><td>Une image venue d'ailleurs, voir page <span data-page="Flasher un lien ou un fichier"></span></td></tr></table>
-<p>La liste se met à jour seule, à l'ouverture puis chaque heure. Sans Internet, la dernière liste connue reste affichée.</p>
+<p>La liste se met à jour seule, à l'ouverture puis chaque heure. Sans Internet, la dernière liste connue reste affichée. Elle est donnée en entier page <span data-page="Tous les systèmes"></span>.</p>
+</section>
+
+<section data-titre="Savoir ce qu'est un système"><h2>Savoir ce qu'est un système</h2>
+<p class="chapo">Chaque image a sa fiche. Elle dit en quelques mots à quoi sert le système et pour qui il est fait.</p>
+<figure class="moyen"><img src="../captures/fiche.png" alt="La fiche d'un système"></figure>
+<ol><li>Dans la liste, cliquer sur le « i » entouré, à droite du système.</li><li>Lire la fiche : la description, puis ce qui distingue cette version, par exemple son bureau ou l'absence de bureau.</li><li>Cliquer sur « Choisir » pour prendre ce système, ou fermer la fiche pour continuer à chercher.</li></ol>
+<h3>Le lien de la fiche</h3>
+<p>Il ouvre le site officiel du système dans le navigateur. Pour une carte, c'est sa page chez Armbian ; pour une image venue de GitHub, la page du dépôt. Quand aucun site n'est connu, le lien lance une recherche sur le web.</p>
+<h3>L'empreinte</h3>
+<p>La fiche indique aussi le nom du fichier, sa taille et si son empreinte est publiée. Avec une empreinte, ForgeDisk contrôle l'image avant de toucher au disque.</p>
 </section>
 
 <section data-titre="Choisir le disque"><h2>Choisir le disque</h2>
@@ -167,16 +184,35 @@ th:last-child,td:last-child{padding-right:0}
 <tr><td><b>L'ordinateur ne démarre pas sur la clé</b></td><td>Passer par le menu de démarrage, voir page <span data-page="Flasher et vérifier"></span>. Certains systèmes demandent de désactiver « Secure Boot » dans les réglages du PC.</td></tr>
 <tr><td><b>L'ordinateur propose de formater la clé après le flash</b></td><td>Refuser. La clé contient un système que cet ordinateur ne sait pas lire, c'est normal.</td></tr></table>
 <h3>Réutiliser la clé normalement</h3><p>La formater avec Utilitaire de disque sur Mac, Gestion des disques sous Windows ou l'app Disques sous Linux.</p>
-<h3>Ce qui reste à essayer</h3><p>L'écriture de la version 1.2 est testée sur des disques virtuels avec les trois systèmes. Le démarrage d'un ordinateur sur une clé flashée, la demande de mot de passe sous Linux et l'installation sur Fedora ne l'ont pas encore été.</p>
+<h3>Ce qui reste à essayer</h3><p>L'écriture de la version 1.3 est testée sur des disques virtuels avec les trois systèmes. Le démarrage d'un ordinateur sur une clé flashée, la demande de mot de passe sous Linux et l'installation sur Fedora ne l'ont pas encore été.</p>
 </section>
 <script src="rosace.js"></script>
+<script src="systemes.js"></script>
+<script>
+// Pages des systèmes, remplies avec la liste relevée par systemes.mjs.
+{const S=window.SYSTEMES,el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e},mm=96/25.4;
+const lien=(t,a)=>{const e=el(a?'a':'span','',t);if(a)e.href=a;return e};
+const page=(titre,chapo)=>{const s=el('section');if(titre){s.dataset.titre=titre;s.append(el('h2','',titre),el('p','chapo',chapo))}document.body.insertBefore(s,document.querySelector('script'));return s};
+const plein=(s,e)=>e.getBoundingClientRect().bottom-s.getBoundingClientRect().top>271*mm;
+let s=page('Tous les systèmes',`Voici les systèmes proposés le ${S.date}. ForgeDisk relit les sources chaque heure : les versions peuvent avoir changé depuis. Chaque nom est un lien vers le site officiel.`);
+s.append(el('p','',"Windows 10 et 11 n'y figurent pas : leurs images se prennent sur le site de Microsoft, depuis l'onglet Windows."));
+for(const f of S.familles){let t;
+ const table=suite=>{const h=el('h3','famille',`Onglet ${f.titre}${suite?' (suite)':` : ${f.nombre} images`}`);t=el('table','liste');t.innerHTML='<tr><th style="width:34mm">Système</th><th style="width:78mm">Description</th><th>Versions proposées</th></tr>';s.append(h,t);return h};
+ const h=table();
+ f.lignes.forEach((l,i)=>{const tr=el('tr'),td=()=>tr.appendChild(el('td'));td().append(lien(l.nom,l.site));td().textContent=l.texte;td().textContent=l.versions.join(' · ')||'Une seule';t.append(tr);
+  if(plein(s,tr)){tr.remove();if(!i){h.remove();t.remove()}s=page();table(i>0);t.append(tr)}});}
+s=page('Toutes les cartes',`L'onglet Orange Pi & co propose ${S.imagesCartes} images Armbian pour ${S.cartes.length} modèles de cartes, au ${S.date}. Chaque nom est un lien vers la page de la carte.`);
+let reste=S.cartes;while(reste.length){const g=el('div','cartes');s.append(g);let n=Math.min(Math.ceil(reste.length/3),70);
+ for(;;n--){g.style.gridTemplateRows=`repeat(${n},auto)`;g.replaceChildren(...reste.slice(0,n*3).map(c=>lien(c.nom,c.site)));if(!plein(s,g))break}
+ reste=reste.slice(n*3);if(reste.length)s=page()}}
+</script>
 <script>
 // Typographie française : espaces insécables et apostrophes courbes, sauf dans les commandes.
 {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('code,pre,script,style'))continue;
 n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1').replace(/'/g,'’').replace(/(\d) (Go|bits)/g,'$1\u00a0$2')}}
 // Numéros de page, pieds de page, sommaire et renvois.
 const pages=[...document.querySelectorAll('section')],som=document.getElementById('som');
-pages.forEach((s,i)=>{const t=s.dataset.titre;if(i){const f=document.createElement('footer');f.innerHTML='<span>Notice de ForgeDisk 1.2</span><span>'+(i+1)+'</span>';s.append(f)}
+pages.forEach((s,i)=>{const t=s.dataset.titre;if(i){const f=document.createElement('footer');f.innerHTML='<span>Notice de ForgeDisk 1.3</span><span>'+(i+1)+'</span>';s.append(f)}
  if(t){s.id='p'+(i+1);const l=document.createElement('li');l.innerHTML='<a href="#p'+(i+1)+'">'+t+'<span>'+(i+1)+'</span></a>';som.append(l);
  document.querySelectorAll('[data-page="'+t+'"]').forEach(e=>e.innerHTML='<a href="#p'+(i+1)+'">'+(i+1)+'</a>')}});
 // Une page trop pleine doit se voir à la fabrication.

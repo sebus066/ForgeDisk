@@ -8,6 +8,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/fr.lproj"
 cp .build/release/ForgeDisk "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
+cp Resources/fiches.json "$app/Contents/Resources/"
 # Ce dossier suffit pour que macOS affiche ses propres fenêtres en français.
 echo '"CFBundleName" = "ForgeDisk";' > "$app/Contents/Resources/fr.lproj/InfoPlist.strings"
 if [ ! -f Resources/ForgeDisk.icns ]; then

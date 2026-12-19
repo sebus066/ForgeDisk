@@ -6,7 +6,7 @@
   const systems = [
     systeme('pc', 'Ubuntu 26.04', 'Version longue durée, conseillée', 6.48e9), systeme('pc', 'Linux Mint 27 Cinnamon', 'Bureau Cinnamon, le plus courant', 3.32e9, { downloaded: true }),
     systeme('pc', 'Debian 13.8.0 GNOME', 'Bureau GNOME, utilisable sans installer', 3.82e9), systeme('pc', 'Fedora 45 KDE', 'Bureau KDE Plasma', 3.1e9), systeme('pc', 'Bodhi 7.0', 'Léger, bureau Moksha', null, { checksum: { kind: 'none' } }),
-    ...Array.from({ length: 300 }, (_, i) => systeme('boards', `Carte ${i + 1}`, 'Armbian, Debian 13, sans bureau', 4e8)),
+    ...Array.from({ length: 300 }, (_, i) => systeme('boards', `Orange Pi ${i + 1}`, 'Armbian, Debian 13, sans bureau', 4e8, { url: `https://dl.armbian.com/orangepi${i + 1}/archive/Armbian_26.11.3_Orangepi${i + 1}_trixie_current_6.18.65_minimal.img.xz` })),
     systeme('raspberry', 'Raspberry Pi OS (64-bit)', 'Debian avec le bureau Raspberry Pi', 1.2e9, { extracted_size: 6e9 }), systeme('network', 'OPNsense 26.7', 'Pare-feu, installation avec écran et clavier', 5.1e8), systeme('tools', 'GParted Live 1.8', 'Partitionnement de disques', 6e8),
   ];
   const windows = location.search.includes('windows');
@@ -30,7 +30,7 @@
       : { done: { bytes: 6.48e9, sha256: sha, seconds: 214, ejected: true, bootable: true } });
   }
   const commandes = {
-    context: () => ({ platform: windows ? 'windows' : 'linux', splitter: windows }),
+    context: async () => ({ platform: windows ? 'windows' : 'linux', splitter: windows, sheets: await (await fetch('fiches.json')).json() }),
     catalogue: () => ({ systems, checked: Date.now() / 1000, unavailable: [], refreshing: false, stored: 3.32e9 }),
     refresh: async () => { await attendre(800); emettre('catalogue', commandes.catalogue()); },
     disks: disques, choose: ({ choice }) => { choix = choice; }, measure: () => 8e8, pick: () => '/home/moi/Win11_25H2_French_x64.iso',

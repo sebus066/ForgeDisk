@@ -255,6 +255,7 @@ private struct SystemRow: View {
     let isSelected: Bool
     let select: () -> Void
     @State private var isHovered = false
+    @State private var showsFiche = false
 
     var body: some View {
         Button(action: select) {
@@ -272,7 +273,7 @@ private struct SystemRow: View {
                 }
                 .font(.callout).foregroundStyle(.secondary)
             }
-            .padding(10)
+            .padding(10).padding(.trailing, 38)
             .background(Color.card, in: .rect(cornerRadius: 13))
             .overlay {
                 RoundedRectangle(cornerRadius: 13)
@@ -284,6 +285,54 @@ private struct SystemRow: View {
         .onHover { isHovered = $0 }
         .help(system.detail)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .overlay(alignment: .trailing) {
+            Button("C'est quoi, \(system.name) ?", systemImage: "info.circle") { showsFiche = true }
+                .labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 17)).foregroundStyle(.secondary)
+                .frame(width: 36, height: 36).contentShape(.rect)
+                .help("C'est quoi ?")
+                .padding(.trailing, 8)
+                .popover(isPresented: $showsFiche, arrowEdge: .trailing) { FicheView(system: system) { showsFiche = false; select() } }
+        }
+    }
+}
+
+/// Ce qu'est le système, avec un lien pour en savoir plus.
+struct FicheView: View {
+    let system: SystemImage
+    let select: () -> Void
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        let fiche = Fiches.fiche(system)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                SystemLogo(system: system.logo)
+                Text(system.name).font(.system(size: 20, weight: .medium, design: .serif)).fixedSize(horizontal: false, vertical: true)
+            }
+            Text(fiche.text).font(.system(size: 14)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+            if !fiche.details.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(fiche.details, id: \.self) { Text("•  " + $0).fixedSize(horizontal: false, vertical: true) }
+                }
+            }
+            Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
+                GridRow { Text("Fichier"); Text(system.url.lastPathComponent).textSelection(.enabled) }
+                if let size = system.downloadSize { GridRow { Text("Taille"); Text(formatBytes(size)) } }
+                GridRow {
+                    Text("Empreinte")
+                    Text(system.checksum == .none ? "Non publiée : l'image ne pourra pas être contrôlée" : "Publiée : l'image sera contrôlée avant le flash")
+                }
+            }
+            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                if let site = fiche.site {
+                    Button { openURL(site) } label: { Label(fiche.siteLabel, systemImage: "arrow.up.right") }.buttonStyle(.plain).foregroundStyle(Color.copper)
+                }
+                Spacer()
+                Button("Choisir", action: select)
+            }
+        }
+        .padding(20).frame(width: 400)
     }
 }
 

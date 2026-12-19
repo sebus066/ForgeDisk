@@ -34,11 +34,11 @@ Tous les fichiers sont sur la page [Releases](https://github.com/sebus066/ForgeD
 
 | Système | Intel et AMD | ARM |
 |---|---|---|
-| **Mac**, macOS 14 ou plus | | `ForgeDisk_1.2.0_mac_arm64.zip` |
-| **Windows** 10 et 11 | `ForgeDisk_1.2.0_x64-setup.exe` | |
-| **Ubuntu, Debian, Mint** | `ForgeDisk_1.2.0_amd64.deb` | `ForgeDisk_1.2.0_arm64.deb` |
-| **Fedora** | `ForgeDisk-1.2.0-1.x86_64.rpm` | `ForgeDisk-1.2.0-1.aarch64.rpm` |
-| **Autres Linux** | `ForgeDisk_1.2.0_amd64.AppImage` | `ForgeDisk_1.2.0_aarch64.AppImage` |
+| **Mac**, macOS 14 ou plus | | `ForgeDisk_1.3.0_mac_arm64.zip` |
+| **Windows** 10 et 11 | `ForgeDisk_1.3.0_x64-setup.exe` | |
+| **Ubuntu, Debian, Mint** | `ForgeDisk_1.3.0_amd64.deb` | `ForgeDisk_1.3.0_arm64.deb` |
+| **Fedora** | `ForgeDisk-1.3.0-1.x86_64.rpm` | `ForgeDisk-1.3.0-1.aarch64.rpm` |
+| **Autres Linux** | `ForgeDisk_1.3.0_amd64.AppImage` | `ForgeDisk_1.3.0_aarch64.AppImage` |
 
 L'app n'est signée ni par Apple ni par Microsoft : un avertissement peut s'afficher à la première ouverture.
 La [notice](docs/Notice-ForgeDisk.pdf) explique quoi faire, système par système.
@@ -49,7 +49,7 @@ La [notice](docs/Notice-ForgeDisk.pdf) explique quoi faire, système par systèm
   d'autres systèmes par le catalogue quotidien du projet Quickemu.
 - **Windows** : l'app ouvre la page de Microsoft, qui ne publie pas d'adresse fixe, puis prépare la clé à partir de l'ISO.
 - **Raspberry Pi** : le catalogue public de Raspberry Pi Imager.
-- **Cartes** : Orange Pi, Banana Pi, Rock, Odroid, etc., par le catalogue d'Armbian.
+- **Orange Pi & co** : Orange Pi, Banana Pi, Rock, Odroid, etc., par le catalogue d'Armbian.
 - **Réseau** : OPNsense, OpenWrt, IPFire, VyOS, Proxmox, XCP-ng, TrueNAS, OpenMediaVault, Home Assistant, Ubuntu Server.
 - **Outils** : Tails, Kali, SystemRescue, GParted, Clonezilla, Rescuezilla.
 - **Lien ou dépôt** : lien direct `https://`, ou dépôt GitHub public (`auteur/projet`) dont les « releases » contiennent des images.
@@ -58,8 +58,12 @@ La [notice](docs/Notice-ForgeDisk.pdf) explique quoi faire, système par systèm
 Un téléchargement interrompu reprend où il en était. L'empreinte officielle est contrôlée avant d'effacer
 le disque. Un lien sans empreinte publiée est signalé. Les images sont gardées, et l'app propose de les supprimer.
 
+Chaque système a sa fiche : le « i » à droite de la ligne dit ce que c'est et ouvre son site officiel. Les textes sont dans
+[Resources/fiches.json](Resources/fiches.json), communs au Mac, à Windows et à Linux.
+
 La liste se met à jour seule : au lancement, chaque heure, au retour dans l'app et au retour du réseau. La dernière
 version connue est gardée dans `~/Library/Application Support/local.forgedisk` et s'affiche même sans Internet.
+Les images Raspberry Pi dont le lien ne marche plus sont écartées. La [notice](docs/Notice-ForgeDisk.pdf) donne la liste complète, datée.
 pfSense n'y est pas : je n'ai pas trouvé d'adresse de téléchargement publique qui réponde.
 
 ## Clé d'installation Windows
@@ -136,6 +140,7 @@ npm run build
 Elles se fabriquent avec Node et Google Chrome. La fabrication s'arrête si une page de la notice déborde.
 
 ```bash
+node docs/source/systemes.mjs
 node docs/source/captures.mjs
 node docs/source/notice.mjs
 ```

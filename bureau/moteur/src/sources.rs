@@ -232,7 +232,16 @@ const DESCRIPTIONS: &[(&str, &str)] = &[
 // MARK: Raspberry Pi et autres cartes
 
 /// Le catalogue public de l'outil officiel Raspberry Pi Imager.
-fn raspberry() -> Systems { Ok(parse_raspberry(&net::fetch_json("https://downloads.raspberrypi.com/os_list_imagingutility_v4.json")?)) }
+fn raspberry() -> Systems {
+    let found = parse_raspberry(&net::fetch_json("https://downloads.raspberrypi.com/os_list_imagingutility_v4.json")?);
+    // Cette liste garde des images dont le fichier a disparu : on les écarte. 24 recherches à la fois.
+    let mut living = Vec::new();
+    for group in found.chunks(24) {
+        let dead = net::parallel(group, |s| net::is_dead(&s.url));
+        living.extend(group.iter().zip(dead).filter(|(_, dead)| !dead).map(|(s, _)| s.clone()));
+    }
+    Ok(living)
+}
 
 pub fn parse_raspberry(data: &Value) -> Vec<SystemImage> {
     fn walk(entries: &[Value], found: &mut Vec<SystemImage>) {

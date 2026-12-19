@@ -16,7 +16,7 @@ final class AppModel: ObservableObject {
 
     /// Les deux étapes du choix, affichées à droite de la plaque.
     enum Step { case image, drive }
-    enum Source: String, CaseIterable { case pc = "PC", windows = "Windows", raspberry = "Raspberry Pi", boards = "Cartes"
+    enum Source: String, CaseIterable { case pc = "PC", windows = "Windows", raspberry = "Raspberry Pi", boards = "Orange Pi & co"
         case network = "Réseau", tools = "Outils", link = "Lien", file = "Fichier"
 
         var family: SystemImage.Family? {

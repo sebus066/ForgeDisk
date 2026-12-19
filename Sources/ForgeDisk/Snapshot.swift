@@ -44,6 +44,18 @@ enum Snapshot {
             }
         }
         await shot("1-pc") { $0.choice = nil }
+        for (i, name) in ["Ubuntu 2", "Raspberry Pi OS (Legacy, 32-bit) Lite", "Orange Pi 5"].enumerated() {
+            guard let system = listing.systems.first(where: { $0.name.hasPrefix(name) }) else { continue }
+            let view = NSHostingView(rootView: FicheView(system: system) {}.background(Color(nsColor: .windowBackgroundColor)))
+            view.appearance = NSAppearance(named: i == 1 ? .darkAqua : .aqua)
+            view.frame.size = view.fittingSize
+            let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            window.contentView = view
+            try? await Task.sleep(for: .seconds(1))
+            guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(folder)/fiche-\(i).png"))
+        }
         await shot("2-pi") { $0.source = .raspberry }
         await shot("2-pi-recherche") { $0.source = .raspberry; $0.search = "player" }
         await shot("2-cartes-pi") { $0.source = .boards; $0.choice = nil }

@@ -52,6 +52,11 @@ do {
             print([s.family.rawValue, s.name, s.downloadSize.map(formatBytes) ?? "?", s.checksum == .none ? "SANS" : "\(s.checksum.value.count)", s.url.absoluteString].joined(separator: "\t"))
         }
         if !listing.unavailable.isEmpty { fail("Sans réponse : " + listing.unavailable.joined(separator: ", ")) }
+    case "fiches" where arguments.count == 2:
+        for s in Catalog.stored(at: URL(fileURLWithPath: arguments[1])).systems {
+            let f = Fiches.fiche(s)
+            print([s.name, f.text, f.details.joined(separator: " "), f.site?.absoluteString ?? "", f.siteLabel].joined(separator: "\t"))
+        }
     case "test-windows" where arguments.count >= 3:   // ISO, dossier, [limite, outil de découpe]
         let iso = URL(fileURLWithPath: arguments[1])
         print("windows=\(try ImageSource.inspect(iso).isWindows)")

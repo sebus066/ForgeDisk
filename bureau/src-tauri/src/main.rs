@@ -51,7 +51,7 @@ async fn background<T: Send + 'static>(work: impl FnOnce() -> Result<T> + Send +
 #[tauri::command]
 async fn context() -> serde_json::Value {
     let splitter = cfg!(windows) || std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("wimlib-imagex").is_file()));
-    serde_json::json!({ "platform": std::env::consts::OS, "splitter": splitter })
+    serde_json::json!({ "platform": std::env::consts::OS, "splitter": splitter, "sheets": sheets() })
 }
 
 #[tauri::command]
@@ -128,10 +128,23 @@ async fn remove_images(app: State<'_, App>) -> std::result::Result<(), String> {
     }).await
 }
 
-/// Ouvre une page de Microsoft. Aucune autre adresse n'est acceptée.
+/// Descriptions et sites officiels, communs à toutes les versions de ForgeDisk.
+fn sheets() -> &'static serde_json::Value {
+    static SHEETS: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
+    SHEETS.get_or_init(|| serde_json::from_str(include_str!("../../../Resources/fiches.json")).expect("fiches.json"))
+}
+
+/// Seules les pages connues s'ouvrent : Microsoft, les sites des fiches, les cartes d'Armbian, GitHub et la recherche web.
+fn is_known_page(address: &str) -> bool {
+    let simple = address.chars().all(|c| c.is_alphanumeric() || "-._~:/+%".contains(c));
+    let sheets = sheets();
+    simple && !address.is_empty() && (["https://www.microsoft.com/", "https://github.com/", "https://duckduckgo.com/", sheets["carte"]["site"].as_str().unwrap_or("-")].iter().any(|p| address.starts_with(p))
+        || sheets["fiches"].as_array().is_some_and(|all| all.iter().any(|f| f["site"] == address)))
+}
+
 #[tauri::command]
 fn open_page(address: String) -> std::result::Result<(), String> {
-    if !address.starts_with("https://www.microsoft.com/") || address.contains(['"', ' ']) { return Err("Adresse refusée.".into()) }
+    if !is_known_page(&address) { return Err("Adresse refusée.".into()) }
     // Sous Windows, passer par l'Explorateur évite d'ouvrir le navigateur avec les droits d'administrateur.
     let program = if cfg!(windows) { "explorer.exe" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
     moteur::command(program).arg(address).spawn().map(|_| ()).map_err(|_| "Aucun navigateur trouvé.".into())
@@ -271,4 +284,19 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![context, catalogue, refresh, resolve, measure, inspect, pick, choose, disks, remove_images, open_page, cancel, start])
         .run(tauri::generate_context!()).expect("ForgeDisk ne peut pas s'ouvrir");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pages() {
+        for f in sheets()["fiches"].as_array().unwrap() {
+            let site = f["site"].as_str().unwrap();
+            assert!(site.is_empty() || is_known_page(site), "{site}");
+        }
+        for ok in ["https://www.armbian.com/boards/orangepi5", "https://github.com/a/b", "https://duckduckgo.com/LoLa+OS+1", "https://www.microsoft.com/fr-fr/software-download/windows11"] { assert!(is_known_page(ok), "{ok}") }
+        for bad in ["", "file:///etc/passwd", "https://exemple.fr/", "https://github.com/a b", "https://github.com/\"&calc", "https://www.microsoft.com.exemple.fr/"] { assert!(!is_known_page(bad), "{bad}") }
+    }
 }

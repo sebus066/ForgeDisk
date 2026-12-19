@@ -248,7 +248,27 @@ public enum Catalog {
 
     @Sendable private static func raspberry() async throws -> [SystemImage] {
         // Le catalogue public de l'outil officiel Raspberry Pi Imager.
-        try parseRaspberry(await fetch("https://downloads.raspberrypi.com/os_list_imagingutility_v4.json"))
+        let found = try parseRaspberry(await fetch("https://downloads.raspberrypi.com/os_list_imagingutility_v4.json"))
+        // Cette liste garde des images dont le fichier a disparu : on les écarte. 24 recherches à la fois.
+        return await withTaskGroup(of: (Int, Bool).self) { group in
+            var dead = Set<Int>(), next = 0
+            func add() { if next < found.count { let i = next; next += 1; group.addTask { (i, await isDead(found[i].url)) } } }
+            for _ in 0..<24 { add() }
+            for await (i, isDead) in group { if isDead { dead.insert(i) }; add() }
+            return found.indices.filter { !dead.contains($0) }.map { found[$0] }
+        }
+    }
+
+    /// Vrai si le lien est mort à coup sûr : fichier supprimé, page web à la place, certificat refusé. Une simple panne ne compte pas.
+    static func isDead(_ url: URL) async -> Bool {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        request.httpMethod = "HEAD"
+        do {
+            let response = try await URLSession.shared.data(for: request).1 as? HTTPURLResponse
+            return [404, 410].contains(response?.statusCode) || response?.statusCode == 200 && response?.mimeType == "text/html"
+        } catch let error as URLError {
+            return [.serverCertificateUntrusted, .serverCertificateHasBadDate, .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid].contains(error.code)
+        } catch { return false }
     }
 
     static func parseRaspberry(_ data: Data) throws -> [SystemImage] {

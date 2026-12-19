@@ -1,4 +1,5 @@
 import { LOGOS, MARQUES } from './logos.js';
+import { fiche } from './fiches.js';
 
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
@@ -15,12 +16,12 @@ const etat = {
   disques: [], disque: null, lecture: false,
   lien: '', resultats: [], lienEnCours: false,
   progres: null, annulation: false, resultat: null, erreur: '', nomDisque: '',
-  plateforme: 'linux', decoupe: true,
+  plateforme: 'linux', decoupe: true, fiches: { fiches: [], mots: [], carte: { texte: '', site: '', sansPage: [] } },
 };
 
 const ONGLETS = {
   'PC': ['pc', 'Chercher un système pour PC ou Mac Intel'], 'Windows': [], 'Raspberry Pi': ['raspberry', 'Chercher un système pour Raspberry Pi'],
-  'Cartes': ['boards', 'Chercher une carte : Orange Pi, Banana Pi, Rock, Odroid…'], 'Réseau': ['network', 'Chercher un pare-feu, un routeur ou un serveur'],
+  'Orange Pi & co': ['boards', 'Chercher une carte : Orange Pi, Banana Pi, Rock, Odroid…'], 'Réseau': ['network', 'Chercher un pare-feu, un routeur ou un serveur'],
   'Outils': ['tools', 'Chercher un outil de dépannage ou de sécurité'], 'Lien': [], 'Fichier': [],
 };
 const SANS_TABLE = "Cette image n'a pas de table de partitions : l'appareil risque de ne pas démarrer dessus.";
@@ -55,6 +56,7 @@ function svg(traces, classe) {
 }
 const ROND = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18';
 const SIGNES = {
+  info: [ROND, 'M12 11v5.500', 'M12 7.700v.1'],
   loupe: ['M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13', 'M15.5 15.5L20 20'], croix: ['M6 6l12 12', 'M18 6L6 18'], coche: 'M5 12.5l4.5 4.5L19 7.5',
   alerte: ['M12 4L2.8 20h18.4z', 'M12 10v4.5', 'M12 17.2v.1'], ecran: ['M3 5h18v11H3z', 'M9 20h6', 'M12 16v4'], puce: ['M7 7h10v10H7z', 'M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'],
   reseau: ['M9.5 3h5v5h-5z', 'M3 16h5v5H3z', 'M16 16h5v5h-5z', 'M12 8v4M5.5 16v-4h13v4'], outil: 'M14.5 6.5a4 4 0 0 1 5-3.9l-2.6 2.6 1.9 1.9 2.6-2.6a4 4 0 0 1-5.2 4.9L8 17.6A2.3 2.3 0 1 1 4.600 14.300l8.200-8.200',
@@ -171,11 +173,25 @@ function trouver(famille) {
 
 const listeSystemes = systemes => h('div', { class: 'liste' }, systemes.map(s => {
   const choisi = etat.choix?.system && cle(etat.choix.system) === cle(s);
-  return h('button', { class: `carte ${choisi ? 'choisie' : ''}`, title: s.detail, 'data-cle': cle(s), 'aria-pressed': String(!!choisi), onclick: () => choisir(s) },
-    logo(s), h('span', { class: 'corps' }, h('b', {}, s.name), h('span', {}, s.detail)),
-    h('span', { class: 'droite' }, s.download_size && h('span', {}, octets(s.download_size)),
-      sansEmpreinte(s) ? h('span', { class: 'alerte-texte' }, 'Sans empreinte') : s.downloaded && h('span', { class: 'cuivre' }, 'Déjà téléchargé')));
+  return h('div', { class: 'duo' },
+    h('button', { class: `carte ${choisi ? 'choisie' : ''}`, title: s.detail, 'data-cle': cle(s), 'aria-pressed': String(!!choisi), onclick: () => choisir(s) },
+      logo(s), h('span', { class: 'corps' }, h('b', {}, s.name), h('span', {}, s.detail)),
+      h('span', { class: 'droite' }, s.download_size && h('span', {}, octets(s.download_size)),
+        sansEmpreinte(s) ? h('span', { class: 'alerte-texte' }, 'Sans empreinte') : s.downloaded && h('span', { class: 'cuivre' }, 'Déjà téléchargé'))),
+    h('button', { class: 'info', title: "C'est quoi ?", 'aria-label': `C'est quoi, ${s.name} ?`, 'data-cle': `info ${cle(s)}`, onclick: () => montrerFiche(s) }, signe('info')));
 }));
+
+function montrerFiche(s) {
+  const boite = $('question'), f = fiche(s, etat.fiches);
+  const ligne = (nom, valeur) => valeur && [h('dt', {}, nom), h('dd', {}, valeur)];
+  boite.replaceChildren(h('div', { class: 'tete' }, logo(s), h('h1', {}, s.name)), h('p', { class: 'grand' }, f.texte),
+    f.precisions.length > 0 && h('ul', {}, f.precisions.map(t => h('li', {}, t))) || '',
+    h('dl', {}, ligne('Fichier', decodeURIComponent(s.url.split('/').pop())), ligne('Taille', s.download_size && octets(s.download_size)),
+      ligne('Empreinte', sansEmpreinte(s) ? "Non publiée : l'image ne pourra pas être contrôlée" : "Publiée : l'image sera contrôlée avant le flash")),
+    h('div', { class: 'rangee' }, h('button', { class: 'lien externe', onclick: () => invoke('open_page', { address: f.site }).catch(e => { boite.close(); prevenir(e); }) }, f.lien, signe('sortie')),
+      h('span', { class: 'pousse' }), bouton('Fermer', () => boite.close(), { autofocus: '' }), bouton('Choisir', () => { boite.close(); choisir(s); })));
+  boite.showModal();
+}
 
 function voletCatalogue() {
   const [famille, invite] = ONGLETS[etat.onglet], { catalogue: c, recherche } = etat;
@@ -455,7 +471,7 @@ listen('tauri://drag-leave', () => { $('depot').hidden = true; });
 listen('tauri://drag-drop', e => { $('depot').hidden = true; if (e.payload.paths?.[0]) lireFichier(e.payload.paths[0]); });
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input, .choisir')) e.preventDefault(); });
 
-invoke('context').then(c => { etat.plateforme = c.platform; etat.decoupe = c.splitter; dessiner(); });
+invoke('context').then(c => { etat.plateforme = c.platform; etat.decoupe = c.splitter; etat.fiches = c.sheets; dessiner(); });
 dessiner();
 lireDisques();
 lireCatalogue().then(() => {

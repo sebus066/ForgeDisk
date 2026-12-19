@@ -11,6 +11,7 @@ const ouvrir = async (suite = '', theme = 'light') => { await c.cdp('Emulation.s
 try {
   await c.taille(900, 660);
   await ouvrir(); await garder('choisir');
+  await c.js(`document.querySelector('.info').click()`); await garder('fiche'); await clic('Fermer');
   await clic('Ubuntu 26.04'); await clic('SanDisk Ultra'); await garder('disque');
   await clic('Télécharger et flasher'); await garder('confirmer');
   await clic('Effacer et flasher');
