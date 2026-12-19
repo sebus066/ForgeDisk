@@ -121,7 +121,7 @@ fn published_checksum(url: &Url, name: &str) -> Option<String> {
     clean.set_query(None);
     clean.set_fragment(None);
     let mut candidates = vec![format!("{clean}.sha256"), format!("{clean}.sha256sum")];
-    for file in ["SHA256SUMS", "sha256sums.txt", "sha256sum.txt", "SHA256SUMS.txt"] { candidates.push(clean.join(file).ok()?.into()) }
+    for file in ["SHA256SUMS", "sha256sums", "sha256sums.txt", "sha256sum.txt", "SHA256SUMS.txt"] { candidates.push(clean.join(file).ok()?.into()) }
     net::parallel(&candidates, |c| checksum_in(&net::fetch(c).ok()?, name)).into_iter().flatten().next()
 }
 

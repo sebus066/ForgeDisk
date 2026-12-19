@@ -1,8 +1,13 @@
 # ForgeDisk
 
 Flashe une image système sur une clé USB ou une carte SD, puis relit tout pour vérifier.
-App macOS native (Swift), sans télémétrie, pour un usage personnel. Elle ne contacte que les sites des systèmes
-proposés, pour lire les catalogues, les icônes et les images.
+Sans télémétrie, pour un usage personnel. L'app ne contacte que les sites des systèmes proposés, pour lire les
+catalogues, les icônes et les images.
+
+- **Mac** : app native en Swift, à la racine du dépôt.
+- **Windows et Linux** : app en Rust (Tauri), dans le dossier `bureau`. Mêmes écrans, mêmes sources, mêmes protections.
+
+Ce qui suit décrit la version Mac ; les différences sous Windows et Linux sont [plus bas](#windows-et-linux).
 
 ## Construire
 
@@ -32,7 +37,7 @@ La liste se met à jour seule : au lancement, chaque heure, au retour dans l'app
 version connue est gardée dans `~/Library/Application Support/local.forgedisk` et s'affiche même sans Internet.
 pfSense n'y est pas : je n'ai pas trouvé d'adresse de téléchargement publique qui réponde.
 
-## Windows
+## Clé d'installation Windows
 
 Une ISO Windows copiée telle quelle ne démarre pas sur une clé. L'app crée donc une clé FAT32, y copie les fichiers et
 les relit. Si `install.wim` dépasse 4 Go, elle le découpe avec `wimlib` (`brew install wimlib`). La clé démarre sur les
@@ -58,5 +63,34 @@ Les `.dmg` d'Apple ne sont pas pris en charge.
 - `Sources/forgedisk-cli` : moteur en ligne de commande, pour les essais
 - `scripts/tester.sh` : essais sur des disques virtuels
 - `scripts/tester-telechargement.sh` : essais du téléchargement, du catalogue et des clés Windows
+
+## Windows et Linux
+
+Les installateurs sont construits par GitHub (`.github/workflows/bureau.yml`) à chaque modification du dossier `bureau`,
+après les essais d'écriture sur disques virtuels. Ils sont dans l'onglet Actions, en bas de la page de chaque construction.
+
+| | Windows | Linux |
+|---|---|---|
+| Fichier | `.exe` (Windows 10 et 11) | `.deb`, `.rpm` ou `.AppImage`, pour x64 et ARM64 |
+| Autorisation | administrateur à l'ouverture de l'app | mot de passe au moment de flasher (`pkexec`) |
+| Formats | tous, `.zst` compris, sans outil à installer | pareil |
+| `install.wim` de plus de 4 Go | découpé par Windows | découpé par `wimlib` (paquet `wimtools` ou `wimlib-utils`) |
+| Données | `%LOCALAPPDATA%\ForgeDisk` | `~/.cache/ForgeDisk` |
+
+- L'installateur Windows n'est pas signé : SmartScreen affiche un avertissement, à passer par
+  « Informations complémentaires », puis « Exécuter quand même ».
+- Sous Windows, une app administrateur ne reçoit pas les fichiers déposés depuis l'Explorateur : il faut passer par le bouton.
+- La fenêtre n'écrit jamais elle-même : un petit programme à part, `forgedisk-agent`, reçoit l'image et le disque choisis.
+  Si la fenêtre disparaît, il s'arrête.
+
+```bash
+cd bureau
+npm install
+npm run build
+```
+
+- `bureau/moteur` : moteur et agent ; `bureau/src-tauri` : fenêtre et installateurs ; `bureau/www` : interface
+- `npm run demo` : montre l'interface dans un navigateur (`http://localhost:4173`), avec de faux disques
+- `bureau/essais/linux.sh` et `windows.ps1` : essais d'écriture, faits pour les machines de GitHub
 
 Logos : Simple Icons (CC0). Les marques appartiennent à leurs propriétaires.
