@@ -55,7 +55,8 @@ do {
     case "fiches" where arguments.count == 2:
         for s in Catalog.stored(at: URL(fileURLWithPath: arguments[1])).systems {
             let f = Fiches.fiche(s)
-            print([s.name, f.text, f.details.joined(separator: " "), f.site?.absoluteString ?? "", f.siteLabel].joined(separator: "\t"))
+            print([s.name, f.text, f.details.joined(separator: " "), f.site?.absoluteString ?? "", f.siteLabel,
+                   (Fiches.shared?.modeles ?? []).map(\.nom).filter { Fiches.fits(s, model: $0) }.joined(separator: ",")].joined(separator: "\t"))
         }
     case "test-windows" where arguments.count >= 3:   // ISO, dossier, [limite, outil de découpe]
         let iso = URL(fileURLWithPath: arguments[1])

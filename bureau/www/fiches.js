@@ -20,3 +20,15 @@ export function fiche(s, { fiches, mots, carte }) {
   const precisions = [...new Set(mots.filter(m => ou.includes(` ${m.mot.toLowerCase()} `)).map(m => m.texte))];
   return { ...trouvee, precisions };
 }
+
+const commun = (modele, s) => modele.tags.some(t => s.devices?.includes(t));
+
+/** Modèles acceptés par cette image, vide si la liste officielle ne le dit pas. */
+export const modelesDe = (s, { modeles }) => modeles.filter(m => commun(m, s)).map(m => m.nom);
+
+/** Vrai si l'image va sur ce modèle de Raspberry Pi. Sans modèle choisi, ou si les modèles ne sont pas encore relevés, tout passe. */
+export function convient(s, nom, { modeles }) {
+  const modele = modeles.find(m => m.nom === nom);
+  if (s.family !== 'raspberry' || !s.devices || !modele) return true;
+  return s.devices.length ? commun(modele, s) : !modele.strict;
+}

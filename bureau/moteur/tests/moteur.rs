@@ -163,7 +163,7 @@ fn liste_gardee_hors_ligne() {
     let folder = Folder::new("liste");
     let file = folder.0.join("catalogue.json");
     fn good() -> Result<Vec<SystemImage>> {
-        Ok(vec![SystemImage { family: Family::Pc, name: "Essai".into(), detail: "".into(), url: "https://a.fr/a.iso".into(), download_size: Some(1), extracted_size: None, checksum: Checksum::None, icon: None }])
+        Ok(vec![SystemImage { family: Family::Pc, name: "Essai".into(), detail: "".into(), url: "https://a.fr/a.iso".into(), download_size: Some(1), extracted_size: None, checksum: Checksum::None, icon: None, devices: None }])
     }
     fn bad() -> Result<Vec<SystemImage>> { fail("muet") }
     let first = Listing::default().refresh(&[("Ubuntu", good), ("Debian", bad)], &file, &mut |_| {});

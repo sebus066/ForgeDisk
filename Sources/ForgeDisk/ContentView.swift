@@ -94,23 +94,35 @@ private struct ImageStep: View {
 
     @ViewBuilder private var catalog: some View {
         let systems = model.systems(model.source.family)
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Chercher", text: $model.search, prompt: Text(hint).foregroundStyle(.secondary)).textFieldStyle(.plain)
-            if !model.search.isEmpty {
-                Button("Effacer la recherche", systemImage: "xmark.circle.fill") { model.search = "" }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+        HStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Chercher", text: $model.search, prompt: Text(hint).foregroundStyle(.secondary)).textFieldStyle(.plain)
+                if !model.search.isEmpty {
+                    Button("Effacer la recherche", systemImage: "xmark.circle.fill") { model.search = "" }
+                        .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 12).frame(height: 36)
+            .background(Color.card, in: .rect(cornerRadius: 10))
+            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.hairline) }
+            if model.source == .raspberry {
+                Picker("Modèle de Raspberry Pi", selection: $model.piModel) {
+                    Text("Tous les modèles").tag("")
+                    ForEach(Fiches.shared?.modeles ?? [], id: \.nom) { Text($0.titre).tag($0.nom) }
+                }
+                .labelsHidden().fixedSize().controlSize(.large)
+                .help("Ne montrer que les images qui vont sur ce modèle")
             }
         }
-        .padding(.horizontal, 12).frame(height: 36)
-        .background(Color.card, in: .rect(cornerRadius: 10))
-        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.hairline) }
         if !systems.isEmpty {
-            SystemList(model: model, systems: systems).id(model.source)
+            SystemList(model: model, systems: systems).id("\(model.source)\(model.piModel)")
         } else {
             VStack(spacing: 12) {
                 if !model.search.isEmpty, !model.catalog.systems.isEmpty {
-                    Text("Rien ici pour « \(model.search) ».")
+                    let filter = model.source == .raspberry ? model.piModel : ""
+                    Text("Rien ici pour « \(model.search) »\(filter.isEmpty ? "" : " avec le \(filter)").")
+                    if !filter.isEmpty { Button("Chercher dans tous les modèles") { model.piModel = "" } }
                     // Le système cherché est peut-être rangé dans un autre onglet.
                     ForEach(AppModel.Source.allCases.filter { $0.family != nil && $0 != model.source }, id: \.self) { other in
                         let count = model.systems(other.family).count
@@ -317,6 +329,8 @@ struct FicheView: View {
             }
             Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 4) {
                 GridRow { Text("Fichier"); Text(system.url.lastPathComponent).textSelection(.enabled) }
+                let models = Fiches.models(of: system)
+                if !models.isEmpty { GridRow { Text("Modèles"); Text(models.joined(separator: ", ")) } }
                 if let size = system.downloadSize { GridRow { Text("Taille"); Text(formatBytes(size)) } }
                 GridRow {
                     Text("Empreinte")

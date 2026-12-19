@@ -1,5 +1,5 @@
 import { LOGOS, MARQUES } from './logos.js';
-import { fiche } from './fiches.js';
+import { convient, fiche, modelesDe } from './fiches.js';
 
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
@@ -16,7 +16,8 @@ const etat = {
   disques: [], disque: null, lecture: false,
   lien: '', resultats: [], lienEnCours: false,
   progres: null, annulation: false, resultat: null, erreur: '', nomDisque: '',
-  plateforme: 'linux', decoupe: true, fiches: { fiches: [], mots: [], carte: { texte: '', site: '', sansPage: [] } },
+  plateforme: 'linux', decoupe: true, fiches: { fiches: [], mots: [], carte: { texte: '', site: '', sansPage: [] }, modeles: [] },
+  modelePi: localStorage.getItem('modelePi') ?? '',   // filtre de l'onglet Raspberry Pi, vide : tous
 };
 
 const ONGLETS = {
@@ -168,7 +169,7 @@ function garderFocus(parent, enfants) {
 
 function trouver(famille) {
   const mots = simple(etat.recherche).split(/\s+/).filter(Boolean);
-  return etat.catalogue.systems.filter(s => s.family === famille && mots.every(m => simple(`${s.name} ${s.detail}`).includes(m)));
+  return etat.catalogue.systems.filter(s => s.family === famille && convient(s, etat.modelePi, etat.fiches) && mots.every(m => simple(`${s.name} ${s.detail}`).includes(m)));
 }
 
 const listeSystemes = systemes => h('div', { class: 'liste' }, systemes.map(s => {
@@ -186,23 +187,37 @@ function montrerFiche(s) {
   const ligne = (nom, valeur) => valeur && [h('dt', {}, nom), h('dd', {}, valeur)];
   boite.replaceChildren(h('div', { class: 'tete' }, logo(s), h('h1', {}, s.name)), h('p', { class: 'grand' }, f.texte),
     f.precisions.length > 0 && h('ul', {}, f.precisions.map(t => h('li', {}, t))) || '',
-    h('dl', {}, ligne('Fichier', decodeURIComponent(s.url.split('/').pop())), ligne('Taille', s.download_size && octets(s.download_size)),
+    h('dl', {}, ligne('Fichier', decodeURIComponent(s.url.split('/').pop())), ligne('Modèles', modelesDe(s, etat.fiches).join(', ')), ligne('Taille', s.download_size && octets(s.download_size)),
       ligne('Empreinte', sansEmpreinte(s) ? "Non publiée : l'image ne pourra pas être contrôlée" : "Publiée : l'image sera contrôlée avant le flash")),
     h('div', { class: 'rangee' }, h('button', { class: 'lien externe', onclick: () => invoke('open_page', { address: f.site }).catch(e => { boite.close(); prevenir(e); }) }, f.lien, signe('sortie')),
       h('span', { class: 'pousse' }), bouton('Fermer', () => boite.close(), { autofocus: '' }), bouton('Choisir', () => { boite.close(); choisir(s); })));
   boite.showModal();
 }
 
+function filtrerModele(nom) {
+  etat.modelePi = nom; localStorage.setItem('modelePi', nom);
+  const liste = document.querySelector('#volet .liste'); if (liste) liste.scrollTop = 0;
+  dessiner();
+}
+
+function choixModele() {
+  const menu = h('select', { class: etat.modelePi ? 'actif' : '', 'data-cle': 'modele', 'aria-label': 'Modèle de Raspberry Pi', title: 'Ne montrer que les images qui vont sur ce modèle', onchange: e => filtrerModele(e.target.value) },
+    h('option', { value: '' }, 'Tous les modèles'), etat.fiches.modeles.map(m => h('option', { value: m.nom }, m.titre)));
+  menu.value = etat.modelePi;
+  return menu;
+}
+
 function voletCatalogue() {
   const [famille, invite] = ONGLETS[etat.onglet], { catalogue: c, recherche } = etat;
-  const systemes = trouver(famille);
+  const systemes = trouver(famille), modele = famille === 'raspberry' ? etat.modelePi : '';
   const champ = h('div', { class: 'champ' }, signe('loupe', 'gris'),
     h('input', { 'data-cle': 'recherche', type: 'text', placeholder: invite, 'aria-label': invite, value: recherche, spellcheck: 'false', oninput: e => { etat.recherche = e.target.value; dessiner(); } }),
     recherche && h('button', { class: 'gris', 'aria-label': 'Effacer la recherche', onclick: () => { etat.recherche = ''; dessiner(); } }, signe('croix')));
   let corps;
   if (systemes.length) corps = listeSystemes(systemes);
   else if (recherche && c.systems.length) {
-    corps = h('div', { class: 'vide-centre' }, h('p', {}, `Rien ici pour « ${recherche} ».`),
+    corps = h('div', { class: 'vide-centre' }, h('p', {}, `Rien ici pour « ${recherche} »${modele && ` avec le ${modele}`}.`),
+      modele && bouton('Chercher dans tous les modèles', () => filtrerModele('')),
       // Le système cherché est peut-être rangé dans un autre onglet.
       Object.keys(ONGLETS).filter(o => ONGLETS[o][0] && o !== etat.onglet).map(o => [o, trouver(ONGLETS[o][0]).length]).filter(([, n]) => n)
         .map(([o, n]) => bouton(`Voir dans ${o} (${n})`, () => changerOnglet(o))));
@@ -214,7 +229,7 @@ function voletCatalogue() {
     !c.refreshing && c.unavailable.length > 0 && h('span', { class: 'coupe', title: c.unavailable.join(', ') }, `Sans réponse : ${c.unavailable.join(', ')}`),
     h('span', { class: 'espace' }),
     c.stored > 0 && [`Images gardées : ${octets(c.stored)}`, lien('Supprimer…', supprimerImages)]);
-  return [champ, corps, pied];
+  return [famille === 'raspberry' ? h('div', { class: 'filtres' }, champ, choixModele()) : champ, corps, pied];
 }
 
 function dateListe(secondes) {
@@ -396,8 +411,10 @@ let derniereRecherche = 0;
 function actualiser() { derniereRecherche = Date.now(); etat.catalogue.refreshing = true; dessiner(); invoke('refresh'); }
 /** Liste absente ou vieille d'une heure, sans insister plus d'une fois toutes les 30 secondes. */
 function actualiserSiVieux() {
-  const { checked, unavailable, refreshing } = etat.catalogue, age = Date.now() / 1000 - (checked ?? 0);
-  if (!refreshing && etat.ecran !== 'travail' && (age > 3600 || age < 0 || unavailable.length) && Date.now() - derniereRecherche > 30000) actualiser();
+  const { systems, checked, unavailable, refreshing } = etat.catalogue, age = Date.now() / 1000 - (checked ?? 0);
+  // La liste gardée par une ancienne version ne dit pas quels Raspberry Pi vont avec chaque image.
+  const sansModeles = systems.some(s => s.family === 'raspberry' && !s.devices);
+  if (!refreshing && etat.ecran !== 'travail' && (age > 3600 || age < 0 || sansModeles || unavailable.length) && Date.now() - derniereRecherche > 30000) actualiser();
 }
 async function lireCatalogue() { etat.catalogue = await invoke('catalogue'); rafraichirChoix(); dessiner(); }
 /** Après un téléchargement ou un ménage, l'image choisie n'a plus le même état. */

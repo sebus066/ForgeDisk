@@ -34,11 +34,11 @@ Tous les fichiers sont sur la page [Releases](https://github.com/sebus066/ForgeD
 
 | Système | Intel et AMD | ARM |
 |---|---|---|
-| **Mac**, macOS 14 ou plus | | `ForgeDisk_1.3.0_mac_arm64.zip` |
-| **Windows** 10 et 11 | `ForgeDisk_1.3.0_x64-setup.exe` | |
-| **Ubuntu, Debian, Mint** | `ForgeDisk_1.3.0_amd64.deb` | `ForgeDisk_1.3.0_arm64.deb` |
-| **Fedora** | `ForgeDisk-1.3.0-1.x86_64.rpm` | `ForgeDisk-1.3.0-1.aarch64.rpm` |
-| **Autres Linux** | `ForgeDisk_1.3.0_amd64.AppImage` | `ForgeDisk_1.3.0_aarch64.AppImage` |
+| **Mac**, macOS 14 ou plus | | `ForgeDisk_1.4.0_mac_arm64.zip` |
+| **Windows** 10 et 11 | `ForgeDisk_1.4.0_x64-setup.exe` | |
+| **Ubuntu, Debian, Mint** | `ForgeDisk_1.4.0_amd64.deb` | `ForgeDisk_1.4.0_arm64.deb` |
+| **Fedora** | `ForgeDisk-1.4.0-1.x86_64.rpm` | `ForgeDisk-1.4.0-1.aarch64.rpm` |
+| **Autres Linux** | `ForgeDisk_1.4.0_amd64.AppImage` | `ForgeDisk_1.4.0_aarch64.AppImage` |
 
 L'app n'est signée ni par Apple ni par Microsoft : un avertissement peut s'afficher à la première ouverture.
 La [notice](docs/Notice-ForgeDisk.pdf) explique quoi faire, système par système.
@@ -48,7 +48,7 @@ La [notice](docs/Notice-ForgeDisk.pdf) explique quoi faire, système par systèm
 - **PC** : Ubuntu, Linux Mint, Debian, Fedora et Arch Linux, lus sur leurs sites officiels, et une trentaine
   d'autres systèmes par le catalogue quotidien du projet Quickemu.
 - **Windows** : l'app ouvre la page de Microsoft, qui ne publie pas d'adresse fixe, puis prépare la clé à partir de l'ISO.
-- **Raspberry Pi** : le catalogue public de Raspberry Pi Imager.
+- **Raspberry Pi** : le catalogue public de Raspberry Pi Imager, avec un filtre par modèle, du Pi 1 au Pi 5.
 - **Orange Pi & co** : Orange Pi, Banana Pi, Rock, Odroid, etc., par le catalogue d'Armbian.
 - **Réseau** : OPNsense, OpenWrt, IPFire, VyOS, Proxmox, XCP-ng, TrueNAS, OpenMediaVault, Home Assistant, Ubuntu Server.
 - **Outils** : Tails, Kali, SystemRescue, GParted, Clonezilla, Rescuezilla.

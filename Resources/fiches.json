@@ -922,5 +922,67 @@
   "sansPage": [
    "friendlyelec-rk3588"
   ]
- }
+ },
+ "modeles": [
+  {
+   "nom": "Pi 5",
+   "titre": "Pi 5, 500 et CM5",
+   "tags": [
+    "pi5-64bit",
+    "pi5-32bit"
+   ],
+   "strict": true
+  },
+  {
+   "nom": "Pi 4",
+   "titre": "Pi 4, 400 et CM4",
+   "tags": [
+    "pi4-64bit",
+    "pi4-32bit"
+   ],
+   "strict": false
+  },
+  {
+   "nom": "Pi 3",
+   "titre": "Pi 3 et CM3",
+   "tags": [
+    "pi3-64bit",
+    "pi3-32bit"
+   ],
+   "strict": false
+  },
+  {
+   "nom": "Pi Zero 2 W",
+   "titre": "Pi Zero 2 W",
+   "tags": [
+    "pi3-64bit",
+    "pi3-32bit"
+   ],
+   "strict": false
+  },
+  {
+   "nom": "Pi 2",
+   "titre": "Pi 2",
+   "tags": [
+    "pi2-32bit"
+   ],
+   "strict": false
+  },
+  {
+   "nom": "Pi 1",
+   "titre": "Pi 1 et CM1",
+   "tags": [
+    "pi1-32bit"
+   ],
+   "strict": false
+  },
+  {
+   "nom": "Pi Zero",
+   "titre": "Pi Zero et Zero W",
+   "tags": [
+    "pi1-32bit"
+   ],
+   "strict": false
+  }
+ ]
 }

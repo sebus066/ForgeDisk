@@ -39,6 +39,10 @@ final class AppModel: ObservableObject {
     @Published var catalog = Catalog.Listing()
     @Published var isRefreshing = false
     @Published var search = ""
+    /// Modèle de Raspberry Pi choisi dans le filtre, gardé d'une ouverture à l'autre. Vide : tous.
+    @Published var piModel = UserDefaults.standard.string(forKey: "modelePi") ?? "" {
+        didSet { if !isDemo { UserDefaults.standard.set(piModel, forKey: "modelePi") } }
+    }
     @Published var linkText = ""
     @Published var linkResults: [SystemImage] = []
     @Published var isResolvingLink = false
@@ -137,7 +141,9 @@ final class AppModel: ObservableObject {
     func refreshIfStale() {
         let age = -(catalog.checked ?? .distantPast).timeIntervalSinceNow
         // Liste absente ou vieille d'une heure, sans insister plus d'une fois toutes les 30 secondes.
-        if age > 3600 || age < 0 || !catalog.unavailable.isEmpty, lastAttempt.timeIntervalSinceNow < -30 { refreshCatalog() }
+        // La liste gardée par une ancienne version ne dit pas quels Raspberry Pi vont avec chaque image.
+        let lacksModels = catalog.systems.contains { $0.family == .raspberry && $0.devices == nil }
+        if age > 3600 || age < 0 || lacksModels || !catalog.unavailable.isEmpty, lastAttempt.timeIntervalSinceNow < -30 { refreshCatalog() }
     }
 
     func refreshCatalog() {
@@ -159,7 +165,7 @@ final class AppModel: ObservableObject {
     func systems(_ family: SystemImage.Family?) -> [SystemImage] {
         let words = search.split(separator: " ")
         return catalog.systems.filter { system in
-            (family == nil || system.family == family) && words.allSatisfy { (system.name + " " + system.detail).localizedStandardContains($0) }
+            (family == nil || system.family == family) && Fiches.fits(system, model: piModel) && words.allSatisfy { (system.name + " " + system.detail).localizedStandardContains($0) }
         }
     }
 

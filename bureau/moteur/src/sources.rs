@@ -32,7 +32,7 @@ fn edition(key: &str) -> Option<&'static str> {
 
 fn image(family: Family, name: impl Into<String>, detail: &str, url: impl Into<String>, size: Option<u64>, sum: &str) -> SystemImage {
     SystemImage { family, name: name.into(), detail: detail.into(), url: url.into(), download_size: size, extracted_size: None,
-                  checksum: Checksum::Download(sum.to_lowercase()), icon: None }
+                  checksum: Checksum::Download(sum.to_lowercase()), icon: None, devices: None }
 }
 
 /// Dossiers numérotés d'une page d'index, du plus récent au plus ancien.
@@ -256,6 +256,7 @@ pub fn parse_raspberry(data: &Value) -> Vec<SystemImage> {
             found.push(SystemImage {
                 family: Family::Raspberry, name: text(&entry["name"]).into(), detail: text(&entry["description"]).split_whitespace().collect::<Vec<_>>().join(" "), url, checksum,
                 download_size: number(&entry["image_download_size"]), extracted_size: number(&entry["extract_size"]), icon: secure(text(&entry["icon"])),
+                devices: Some(list(&entry["devices"]).iter().map(|d| text(d).to_string()).collect()),
             });
         }
     }
@@ -295,7 +296,7 @@ pub fn parse_armbian(data: &Value) -> Vec<SystemImage> {
             let entry = SystemImage {
                 family: Family::Boards, name: label(a), url: url.into(), download_size: number(&a["file_size"]), extracted_size: None,
                 detail: format!("Armbian, {distro}, {note}{}", if stable(a) { "" } else { ", version d'essai" }),
-                checksum: Checksum::Published(sum.into()), icon: secure(text(&a["company_logo"])),
+                checksum: Checksum::Published(sum.into()), icon: secure(text(&a["company_logo"])), devices: None,
             };
             if stable(a) { found.push(entry) } else { trials.push(entry) }
         }

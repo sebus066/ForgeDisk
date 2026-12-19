@@ -62,6 +62,10 @@ svg.signe { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wi
 .onglets button { flex: 1 0 auto; height: 30px; padding: 0 3px; border-radius: 8px; text-align: center; white-space: nowrap; }
 .onglets [aria-selected=true] { background: var(--onglet); color: var(--cuivre); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
 #volet > .champ { flex: none; }
+.filtres { display: flex; gap: 10px; flex: none; }
+.filtres select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--filet); background: var(--carte); color: inherit; font: inherit; }
+.filtres select.actif { border-color: var(--cuivre); color: var(--cuivre); font-weight: 600; }
+.filtres option { background: var(--carte); color: var(--texte, CanvasText); font-weight: 400; }
 .champ { flex: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; background: var(--carte); border: 1px solid var(--filet); }
 .champ:focus-within { border-color: var(--cuivre); }
 .champ input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; user-select: text; -webkit-user-select: text; }

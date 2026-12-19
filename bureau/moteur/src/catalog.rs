@@ -26,6 +26,8 @@ pub struct SystemImage {
     pub extracted_size: Option<u64>,
     pub checksum: Checksum,
     pub icon: Option<String>,
+    /// Modèles de Raspberry Pi acceptés, dans les mots de la liste officielle (« pi5-64bit »). Absent : pas encore relevés.
+    #[serde(default)] pub devices: Option<Vec<String>>,
 }
 
 impl SystemImage {

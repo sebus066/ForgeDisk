@@ -1,6 +1,6 @@
 [package]
 name = "forgedisk"
-version = "1.3.0"
+version = "1.4.0"
 description = "Flashe des images système sur clés USB et cartes SD"
 authors = ["sebus066"]
 edition = "2021"

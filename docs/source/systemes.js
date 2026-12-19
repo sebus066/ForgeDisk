@@ -1,6 +1,6 @@
 window.SYSTEMES = {
  "date": "19 décembre 2026",
- "total": 1112,
+ "total": 1111,
  "familles": [
   {
    "titre": "PC",
@@ -410,7 +410,7 @@ window.SYSTEMES = {
   },
   {
    "titre": "Raspberry Pi",
-   "nombre": 190,
+   "nombre": 189,
    "lignes": [
     {
      "nom": "1Play",
@@ -697,14 +697,6 @@ window.SYSTEMES = {
       "3.0.2 - Orange Pi Zero3 (64-bit)",
       "3.0.2 - Raspberry Pi (64-bit)",
       "3.0.2 - Raspberry Pi (32-bit)"
-     ]
-    },
-    {
-     "nom": "moOde",
-     "texte": "Un lecteur de musique libre pour chaîne hi-fi, commandé depuis le navigateur.",
-     "site": "https://moodeaudio.org",
-     "versions": [
-      "audio player 10.3.8 (64-bit Trixie)"
      ]
     },
     {

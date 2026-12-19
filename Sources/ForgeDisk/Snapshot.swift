@@ -57,6 +57,7 @@ enum Snapshot {
             try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(folder)/fiche-\(i).png"))
         }
         await shot("2-pi") { $0.source = .raspberry }
+        await shot("2-pi-modele") { $0.source = .raspberry; $0.piModel = "Pi Zero"; $0.choice = nil }
         await shot("2-pi-recherche") { $0.source = .raspberry; $0.search = "player" }
         await shot("2-cartes-pi") { $0.source = .boards; $0.choice = nil }
         await shot("2-reseau-pi") { $0.source = .network; $0.choice = nil }

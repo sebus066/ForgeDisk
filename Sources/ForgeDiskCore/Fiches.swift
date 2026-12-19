@@ -5,7 +5,10 @@ public struct Fiches: Decodable, Sendable {
     struct Entry: Decodable, Sendable { let nom, site, texte: String }
     struct Word: Decodable, Sendable { let mot, texte: String }
     struct Board: Decodable, Sendable { let texte, site: String; let sansPage: [String] }
+    /// Un modèle de Raspberry Pi. Strict : une image qui n'annonce aucun modèle est écartée, comme dans l'outil officiel.
+    public struct Model: Decodable, Sendable { public let nom, titre: String; let tags: [String], strict: Bool }
     let fiches: [Entry], mots: [Word], carte: Board
+    public let modeles: [Model]
 
     public struct Fiche: Sendable { public let text: String, details: [String], site: URL?, siteLabel: String }
 
@@ -18,6 +21,17 @@ public struct Fiches: Decodable, Sendable {
     }()
 
     public static func fiche(_ s: SystemImage) -> Fiche { shared?.find(s) ?? Fiche(text: s.detail, details: [], site: search(s.name), siteLabel: "Chercher sur le web") }
+
+    /// Modèles acceptés par cette image, vide si la liste officielle ne le dit pas.
+    public static func models(of s: SystemImage) -> [String] {
+        (shared?.modeles ?? []).filter { !Set($0.tags).isDisjoint(with: s.devices ?? []) }.map(\.nom)
+    }
+
+    /// Vrai si l'image va sur ce modèle. Sans modèle choisi, ou si les modèles ne sont pas encore relevés, tout passe.
+    public static func fits(_ s: SystemImage, model name: String) -> Bool {
+        guard s.family == .raspberry, let devices = s.devices, let model = shared?.modeles.first(where: { $0.nom == name }) else { return true }
+        return devices.isEmpty ? !model.strict : !Set(model.tags).isDisjoint(with: devices)
+    }
 
     static func search(_ name: String) -> URL? {
         let words = name.split { !($0.isLetter || $0.isNumber || $0 == ".") }.joined(separator: "+")

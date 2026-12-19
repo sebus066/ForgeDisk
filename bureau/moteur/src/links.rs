@@ -72,7 +72,7 @@ pub fn releases(data: &Value, project: &str) -> Result<Vec<SystemImage>> {
             if !is_image(name) { continue }
             let sum = asset["digest"].as_str().and_then(|d| d.strip_prefix("sha256:"));
             found.push(SystemImage {
-                family: Family::Link, name: name.into(), url: url.into(), download_size: asset["size"].as_u64(), extracted_size: None, icon: None,
+                family: Family::Link, name: name.into(), url: url.into(), download_size: asset["size"].as_u64(), extracted_size: None, icon: None, devices: None,
                 detail: format!("{project} {}{trial}", release["tag_name"].as_str().unwrap_or("")),
                 checksum: sum.map_or(Checksum::None, |s| Checksum::Download(s.to_lowercase())),
             });
@@ -110,7 +110,7 @@ pub fn direct(address: &str) -> Result<SystemImage> {
     let name = file_name(&url);
     Ok(SystemImage {
         family: Family::Link, detail: url.host_str().unwrap_or("").into(), url: address.into(),
-        download_size: net::length(&response).filter(|_| accepted), extracted_size: None, icon: None,
+        download_size: net::length(&response).filter(|_| accepted), extracted_size: None, icon: None, devices: None,
         checksum: published_checksum(&url, &name).map_or(Checksum::None, Checksum::Download), name,
     })
 }

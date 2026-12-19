@@ -26,16 +26,18 @@ public struct SystemImage: Identifiable, Hashable, Codable, Sendable {
     public let extractedSize: Int64?
     public let checksum: Checksum
     public let icon: URL?
+    /// Modèles de Raspberry Pi acceptés, dans les mots de la liste officielle (« pi5-64bit »). Absent : pas encore relevés.
+    public var devices: [String]?
 
     public var id: String { family.rawValue + name + url.absoluteString }
     /// Place nécessaire sur le disque à flasher, si on la connaît.
     public var minimumDriveSize: Int64 { extractedSize ?? downloadSize ?? 0 }
 
     public init(family: Family, name: String, detail: String, url: URL, downloadSize: Int64?,
-                extractedSize: Int64?, checksum: Checksum, icon: URL? = nil) {
+                extractedSize: Int64?, checksum: Checksum, icon: URL? = nil, devices: [String]? = nil) {
         self.family = family; self.name = name; self.detail = detail; self.url = url
         self.downloadSize = downloadSize; self.extractedSize = extractedSize; self.checksum = checksum
-        self.icon = icon
+        self.icon = icon; self.devices = devices
     }
 
     /// Distingue les versions d'un même nom de fichier dans le dossier de téléchargement.
@@ -277,6 +279,7 @@ public enum Catalog {
             let description, icon, url, extract_sha256, image_download_sha256: String?
             let extract_size, image_download_size: Int64?
             let subitems: [Entry]?
+            let devices: [String]?
         }
         struct Root: Decodable { let os_list: [Entry] }
         var systems: [SystemImage] = []
@@ -292,7 +295,7 @@ public enum Catalog {
                 guard let url = parts.url else { continue }
                 systems.append(SystemImage(family: .raspberry, name: entry.name, detail: entry.description ?? "", url: url,
                                            downloadSize: entry.image_download_size, extractedSize: entry.extract_size,
-                                           checksum: checksum, icon: entry.icon.flatMap(URL.init(string:))))
+                                           checksum: checksum, icon: entry.icon.flatMap(URL.init(string:)), devices: entry.devices ?? []))
             }
         }
         walk(try JSONDecoder().decode(Root.self, from: data).os_list)
@@ -341,7 +344,7 @@ public enum Catalog {
             for await (index, size) in group {
                 let s = systems[index]
                 result[index] = SystemImage(family: s.family, name: s.name, detail: s.detail, url: s.url,
-                                            downloadSize: size, extractedSize: s.extractedSize, checksum: s.checksum, icon: s.icon)
+                                            downloadSize: size, extractedSize: s.extractedSize, checksum: s.checksum, icon: s.icon, devices: s.devices)
             }
             return result
         }

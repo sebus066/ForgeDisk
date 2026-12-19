@@ -7,7 +7,7 @@
     systeme('pc', 'Ubuntu 26.04', 'Version longue durée, conseillée', 6.48e9), systeme('pc', 'Linux Mint 27 Cinnamon', 'Bureau Cinnamon, le plus courant', 3.32e9, { downloaded: true }),
     systeme('pc', 'Debian 13.8.0 GNOME', 'Bureau GNOME, utilisable sans installer', 3.82e9), systeme('pc', 'Fedora 45 KDE', 'Bureau KDE Plasma', 3.1e9), systeme('pc', 'Bodhi 7.0', 'Léger, bureau Moksha', null, { checksum: { kind: 'none' } }),
     ...Array.from({ length: 300 }, (_, i) => systeme('boards', `Orange Pi ${i + 1}`, 'Armbian, Debian 13, sans bureau', 4e8, { url: `https://dl.armbian.com/orangepi${i + 1}/archive/Armbian_26.11.3_Orangepi${i + 1}_trixie_current_6.18.65_minimal.img.xz` })),
-    systeme('raspberry', 'Raspberry Pi OS (64-bit)', 'Debian avec le bureau Raspberry Pi', 1.2e9, { extracted_size: 6e9 }), systeme('network', 'OPNsense 26.7', 'Pare-feu, installation avec écran et clavier', 5.1e8), systeme('tools', 'GParted Live 1.8', 'Partitionnement de disques', 6e8),
+    systeme('raspberry', 'Raspberry Pi OS (64-bit)', 'Debian avec le bureau Raspberry Pi', 1.2e9, { extracted_size: 6e9, devices: ['pi3-64bit', 'pi4-64bit', 'pi5-64bit'] }), systeme('raspberry', 'Raspberry Pi OS (32-bit)', 'Debian avec le bureau Raspberry Pi', 1.1e9, { extracted_size: 5e9, devices: ['pi1-32bit', 'pi2-32bit', 'pi3-32bit', 'pi4-32bit'] }), systeme('raspberry', 'Image sans modèle annoncé', 'Essai', 5e8, { devices: [] }), systeme('network', 'OPNsense 26.7', 'Pare-feu, installation avec écran et clavier', 5.1e8), systeme('tools', 'GParted Live 1.8', 'Partitionnement de disques', 6e8),
   ];
   const windows = location.search.includes('windows');
   let choix = null, arret = false;
