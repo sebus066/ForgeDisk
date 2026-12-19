@@ -66,9 +66,12 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y ./target/release/bundle/deb/*.deb
-          pkaction --action-id fr.sebus066.forgedisk.flasher --verbose
+          # Cette version de pkaction renvoie 1 même quand elle trouve : on juge sur ce qu'elle affiche.
+          pkaction --action-id fr.sebus066.forgedisk.flasher --verbose | grep 'implicit active: *auth_admin'
           forgedisk-agent disques
           xvfb-run -a -s '-screen 0 1000x740x24' bash -c 'forgedisk & sleep 20; import -window root ecran.png; kill -0 $! && kill $!'
+          chmod +x target/release/bundle/appimage/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a -s '-screen 0 1000x740x24' bash -c 'target/release/bundle/appimage/*.AppImage & sleep 25; import -window root ecran-appimage.png; kill -0 $! && kill $!'
       - name: Installer et ouvrir (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -86,4 +89,4 @@ jobs:
             bureau/target/release/bundle/deb/*.deb
             bureau/target/release/bundle/rpm/*.rpm
             bureau/target/release/bundle/appimage/*.AppImage
-            bureau/ecran.png
+            bureau/ecran*.png
