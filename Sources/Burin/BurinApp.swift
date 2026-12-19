@@ -8,7 +8,9 @@ struct BurinApp: App {
         Window("Burin", id: "main") {
             ContentView(model: AppModel.shared)
         }
-        .windowResizability(.contentSize)
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 900, height: 620)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Choisir une image…") { AppModel.shared.chooseImage() }

@@ -128,6 +128,10 @@ public enum ImageSource {
 
 /// Flux décompressé d'une image, produit par les outils fournis avec macOS.
 final class ImageStream {
+    static var zstdTool: String? {
+        ["/opt/homebrew/bin/zstd", "/usr/local/bin/zstd"].first(where: FileManager.default.isExecutableFile)
+    }
+
     private let fileFD: Int32
     private let readFD: Int32
     private var process: Process?
@@ -152,8 +156,7 @@ final class ImageStream {
             process.arguments = ["-p", info.url.path, pattern]
             process.standardInput = FileHandle.nullDevice
         case .zstd:
-            guard let tool = ["/opt/homebrew/bin/zstd", "/usr/local/bin/zstd"]
-                .first(where: FileManager.default.isExecutableFile) else {
+            guard let tool = Self.zstdTool else {
                 close(fileFD)
                 throw BurinError("Les images .zst demandent l'outil zstd (brew install zstd).")
             }

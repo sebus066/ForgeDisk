@@ -1,7 +1,8 @@
 # Burin
 
 Grave une image système sur une clé USB ou une carte SD, puis relit tout pour vérifier.
-App macOS native (Swift), sans télémétrie, pour un usage personnel.
+App macOS native (Swift), sans télémétrie, pour un usage personnel. Elle ne contacte que les sites des systèmes
+proposés, pour lire les catalogues, les icônes et les images.
 
 ## Construire
 
@@ -10,6 +11,17 @@ App macOS native (Swift), sans télémétrie, pour un usage personnel.
 ```
 
 L'app est dans `build/Burin.app`. Les outils en ligne de commande d'Apple suffisent, Xcode n'est pas nécessaire.
+
+## Sources
+
+- **PC** : dernières versions d'Ubuntu, Linux Mint, Debian, Fedora et Arch Linux, lues sur leurs sites officiels.
+- **Raspberry Pi** : le catalogue public de Raspberry Pi Imager.
+- **Lien ou dépôt** : lien direct `https://`, ou dépôt GitHub public (`auteur/projet`) dont les « releases » contiennent des images.
+- **Fichier** du Mac.
+
+Un téléchargement interrompu reprend où il en était. L'empreinte SHA-256 officielle est contrôlée avant d'effacer
+le disque. Un lien sans empreinte publiée est signalé. Les images restent dans `~/Library/Caches/local.burin`,
+et l'app propose de les supprimer.
 
 ## Formats
 
@@ -30,3 +42,6 @@ Les `.dmg` d'Apple ne sont pas pris en charge.
 - `Sources/Burin` : interface SwiftUI
 - `Sources/burin-cli` : moteur en ligne de commande, pour les essais
 - `scripts/tester.sh` : essais sur des disques virtuels
+- `scripts/tester-telechargement.sh` : essais du téléchargement avec un serveur local
+
+Logos : Simple Icons (CC0). Les marques appartiennent à leurs propriétaires.

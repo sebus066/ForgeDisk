@@ -13,28 +13,45 @@ final class AppModel: ObservableObject {
         case failed(String)
     }
 
+    /// Les deux étapes du choix, affichées à droite de la plaque.
+    enum Step { case image, drive }
+    enum Source: String, CaseIterable { case pc = "PC", raspberry = "Raspberry Pi", link = "Lien ou dépôt", file = "Fichier" }
+
     @Published var stage = Stage.setup
-    @Published var image: ImageInfo?
+    @Published var step = Step.image
+    @Published var source = Source.pc
+    @Published var choice: ImageChoice?
+
+    @Published var catalog: Catalog.Listing?
+    @Published var search = ""
+    @Published var linkText = ""
+    @Published var linkResults: [SystemImage] = []
+    @Published var isResolvingLink = false
+    @Published var storedBytes: Int64 = 0
+
     @Published var isLoadingImage = false
     @Published var drives: [Drive] = []
     @Published var obstacles: [String: String] = [:]
     @Published var selectedID: String?
     @Published var notice: String?
     @Published var isCancelling = false
+    /// Nom gardé pendant et après le travail, même une fois le disque éjecté.
+    @Published var workingDriveName: String?
+    var isDemo = false
 
-    private var flasher: Flasher?
+    private var job: FlashJob?
     private var session: DASession?
     private var refreshTask: Task<Void, Never>?
 
     var isBusy: Bool { if case .flashing = stage { true } else { false } }
     var selected: Drive? { drives.first { $0.id == selectedID } }
-    var canFlash: Bool { image != nil && selected.map { obstacles[$0.id] == nil } == true && !isLoadingImage }
+    var canFlash: Bool { choice != nil && selected.map { obstacles[$0.id] == nil } == true && !isLoadingImage }
 
     // MARK: Disques
 
     /// macOS nous prévient des branchements : pas de scrutation permanente.
     func startWatching() {
-        guard session == nil, let session = DASessionCreate(nil) else { return }
+        guard !isDemo, session == nil, let session = DASessionCreate(nil) else { return }
         self.session = session
         let changed: DADiskAppearedCallback = { _, _ in
             MainActor.assumeIsolated { AppModel.shared.refreshDrives() }
@@ -48,7 +65,7 @@ final class AppModel: ObservableObject {
     func refreshDrives() {
         guard !isBusy else { return }
         refreshTask?.cancel()
-        let image = image
+        let choice = choice
         refreshTask = Task {
             // Un branchement produit une rafale d'événements : on attend qu'elle se calme.
             try? await Task.sleep(for: .milliseconds(300))
@@ -57,7 +74,7 @@ final class AppModel: ObservableObject {
                 Result {
                     let drives = try Drives.list()
                     var obstacles: [String: String] = [:]
-                    if let image { for d in drives { obstacles[d.id] = Flasher.obstacle(image: image, drive: d) } }
+                    if let choice { for d in drives { obstacles[d.id] = choice.obstacle(on: d) } }
                     return (drives, obstacles)
                 }
             }.value
@@ -76,6 +93,54 @@ final class AppModel: ObservableObject {
         }
     }
 
+    // MARK: Catalogue
+
+    func loadCatalog() {
+        storedBytes = Downloader.storedBytes()
+        guard catalog == nil else { return }
+        Task { catalog = await Catalog.load() }
+    }
+
+    func reloadCatalog() { catalog = nil; loadCatalog() }
+
+    func systems(_ family: SystemImage.Family) -> [SystemImage] {
+        let words = search.split(separator: " ")
+        return (catalog?.systems ?? []).filter { system in
+            system.family == family && words.allSatisfy { (system.name + " " + system.detail).localizedStandardContains($0) }
+        }
+    }
+
+    func choose(_ system: SystemImage) {
+        choice = .system(system)
+        notice = system.checksum == .none
+            ? "Ce lien n'a pas d'empreinte publiée : Burin ne pourra pas contrôler que le téléchargement est intact." : nil
+        step = .drive
+        refreshDrives()
+    }
+
+    func resolveLink() {
+        let text = linkText
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty, !isResolvingLink else { return }
+        isResolvingLink = true
+        linkResults = []
+        notice = nil
+        Task {
+            do { linkResults = try await LinkResolver.resolve(text) } catch { notice = error.localizedDescription }
+            isResolvingLink = false
+        }
+    }
+
+    func removeDownloads() {
+        let alert = NSAlert()
+        alert.messageText = "Supprimer les images téléchargées ?"
+        alert.informativeText = "Cela libère \(formatBytes(storedBytes)). Il faudra les télécharger à nouveau pour les graver."
+        alert.addButton(withTitle: "Supprimer")
+        alert.addButton(withTitle: "Annuler")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        do { try Downloader.removeAll() } catch { notice = error.localizedDescription }
+        storedBytes = Downloader.storedBytes()
+    }
+
     // MARK: Image
 
     func chooseImage() {
@@ -89,6 +154,8 @@ final class AppModel: ObservableObject {
     func load(_ url: URL) {
         guard !isBusy else { return }
         stage = .setup
+        step = .image
+        source = .file
         isLoadingImage = true
         notice = nil
         Task {
@@ -96,13 +163,14 @@ final class AppModel: ObservableObject {
             isLoadingImage = false
             switch outcome {
             case .success(let info):
-                image = info
+                choice = .file(info)
+                step = .drive
                 if !info.hasPartitionTable {
                     notice = "Cette image n'a pas de table de partitions : l'appareil risque de ne pas démarrer dessus. "
                         + "C'est courant avec les ISO de Windows."
                 }
             case .failure(let error):
-                image = nil
+                choice = nil
                 notice = error.localizedDescription
             }
             refreshDrives()
@@ -112,9 +180,10 @@ final class AppModel: ObservableObject {
     // MARK: Gravure
 
     func flash() {
-        guard let image, let drive = selected, canFlash, confirm(image, drive) else { return }
-        let flasher = Flasher()
-        self.flasher = flasher
+        guard let choice, let drive = selected, canFlash, confirm(choice, drive) else { return }
+        let job = FlashJob(choice, on: drive)
+        self.job = job
+        workingDriveName = drive.name
         isCancelling = false
         stage = .flashing(.init(phase: .preparing, fraction: nil, bytes: 0, bytesPerSecond: 0))
         let activity = ProcessInfo.processInfo.beginActivity(
@@ -122,35 +191,46 @@ final class AppModel: ObservableObject {
         Task {
             let outcome = await Task.detached {
                 Result {
-                    try flasher.run(image: image, drive: drive) { progress in
+                    try job.run { progress in
                         Task { @MainActor in
-                            if AppModel.shared.flasher === flasher { AppModel.shared.stage = .flashing(progress) }
+                            if AppModel.shared.job === job { AppModel.shared.stage = .flashing(progress) }
                         }
                     }
                 }
             }.value
-            self.flasher = nil
+            self.job = nil
             ProcessInfo.processInfo.endActivity(activity)
             selectedID = nil
             switch outcome {
             case .success(let result): stage = .done(result); NSSound(named: "Glass")?.play()
-            case .failure(let error as BurinError) where error == .cancelled: stage = .setup
+            case .failure(let error as BurinError) where error == .cancelled: stage = .setup; workingDriveName = nil
             case .failure(let error): stage = .failed(error.localizedDescription); NSSound(named: "Basso")?.play()
             }
             if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
+            storedBytes = Downloader.storedBytes()
             refreshDrives()
         }
     }
 
-    func cancel() { isCancelling = true; flasher?.cancel() }
+    func startOver(keepingImage: Bool) {
+        stage = .setup
+        notice = nil
+        workingDriveName = nil
+        if !keepingImage { choice = nil }
+        step = keepingImage && choice != nil ? .drive : .image
+        refreshDrives()
+    }
 
-    private func confirm(_ image: ImageInfo, _ drive: Drive) -> Bool {
+    func cancel() { isCancelling = true; job?.cancel() }
+
+    private func confirm(_ choice: ImageChoice, _ drive: Drive) -> Bool {
         let alert = NSAlert()
         alert.alertStyle = .critical
         alert.messageText = "Effacer « \(drive.name) » ?"
-        var text = "Tout le contenu de ce disque de \(formatBytes(drive.size)) (\(drive.id)) sera définitivement remplacé par \(image.name)."
+        var text = "Tout le contenu de ce disque de \(formatBytes(drive.size)) (\(drive.id)) sera définitivement remplacé par \(choice.name)."
         if !drive.volumes.isEmpty { text += "\n\nVolumes effacés : \(drive.volumes.joined(separator: ", "))." }
         if drive.isLarge { text += "\n\nAttention, c'est un grand disque : vérifie que ce n'est pas une sauvegarde." }
+        if !choice.isVerifiable { text += "\n\nCette image n'a pas d'empreinte publiée : ne continue que si tu fais confiance à sa source." }
         alert.informativeText = text
         alert.addButton(withTitle: "Annuler")          // Entrée n'efface donc jamais rien
         alert.addButton(withTitle: "Effacer et graver").hasDestructiveAction = true

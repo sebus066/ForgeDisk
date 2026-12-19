@@ -1,6 +1,6 @@
 #!/bin/bash
 # Essais du moteur sur des disques virtuels. Aucun vrai disque n'est touché.
-set -uo pipefail
+set -u   # pas de pipefail : plusieurs essais attendent un échec de l'outil
 cd "$(dirname "$0")/.."
 swift build || exit 1
 cli=$PWD/.build/debug/burin-cli

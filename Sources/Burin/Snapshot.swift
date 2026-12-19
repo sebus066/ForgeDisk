@@ -7,40 +7,53 @@ import SwiftUI
 enum Snapshot {
     static func runIfRequested() {
         guard let folder = ProcessInfo.processInfo.environment["BURIN_SNAPSHOT"] else { return }
+        Task { await run(folder); exit(0) }
+    }
+
+    private static func run(_ folder: String) async {
+        let listing = await Catalog.load()
         let drives = [
             Drive(id: "disk4", name: "SanDisk Ultra", size: 31_914_983_424, bus: "USB", volumes: ["RASPI"], isWritable: true, isVirtual: false),
             Drive(id: "disk5", name: "Built In SDXC Reader", size: 1_977_614_336, bus: "Secure Digital", volumes: [], isWritable: true, isVirtual: false),
             Drive(id: "disk6", name: "Samsung T7", size: 1_000_204_886_016, bus: "USB", volumes: ["Sauvegarde"], isWritable: true, isVirtual: false),
         ]
-        let image = ImageInfo(url: URL(fileURLWithPath: "/tmp/2026-11-18-raspios-trixie-arm64-lite.img.xz"), kind: .xz,
-                              fileSize: 500_000_000, exactSize: 2_900_000_000, minimumSize: 2_900_000_000,
-                              zipEntry: nil, hasPartitionTable: true)
-        func shot(_ name: String, _ configure: (AppModel) -> Void) {
+        let pi = listing.systems.first { $0.family == .raspberry }
+        let links = (try? await LinkResolver.resolve("home-assistant/operating-system")) ?? []
+        func shot(_ name: String, _ configure: (AppModel) -> Void) async {
             for scheme in [NSAppearance.Name.aqua, .darkAqua] {
                 let model = AppModel()
+                model.isDemo = true
+                model.catalog = listing
+                model.choice = pi.map { .system($0) }
+                model.drives = drives
+                model.obstacles = ["disk5": "Trop petit pour ce système"]
                 configure(model)
                 let view = NSHostingView(rootView: ContentView(model: model))
-                let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 520, height: 500),
-                                      styleMask: [.titled], backing: .buffered, defer: false)
+                let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 900, height: 620),
+                                      styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                                      backing: .buffered, defer: false)
+                window.titlebarAppearsTransparent = true
                 window.appearance = NSAppearance(named: scheme)
                 window.contentView = view
                 view.layoutSubtreeIfNeeded()
-                RunLoop.main.run(until: Date().addingTimeInterval(0.2))
-                guard let frame = window.contentView?.superview,
-                      let bitmap = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
-                frame.cacheDisplay(in: frame.bounds, to: bitmap)
-                let suffix = scheme == .aqua ? "clair" : "sombre"
+                try? await Task.sleep(for: .seconds(name.contains("pi") ? 2 : 0.5))   // laisse venir les icônes
+                guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+                view.cacheDisplay(in: view.bounds, to: bitmap)
                 try? bitmap.representation(using: .png, properties: [:])?
-                    .write(to: URL(fileURLWithPath: "\(folder)/\(name)-\(suffix).png"))
+                    .write(to: URL(fileURLWithPath: "\(folder)/\(name)-\(scheme == .aqua ? "clair" : "sombre").png"))
             }
         }
-        shot("1-vide") { _ in }
-        shot("2-pret") { $0.image = image; $0.drives = drives; $0.selectedID = "disk4"
-            $0.obstacles = ["disk5": "Trop petit pour cette image"] }
-        shot("3-gravure") { $0.stage = .flashing(.init(phase: .writing, fraction: 0.42, bytes: 1_218_000_000, bytesPerSecond: 38_000_000)) }
-        shot("4-fini") { $0.stage = .done(.init(bytes: 2_900_000_000, sha256: "", seconds: 141, ejected: true)) }
-        shot("5-echec") { $0.stage = .failed("La vérification a échoué : le contenu relu ne correspond pas à l'image.") }
-        exit(0)
+        await shot("1-pc") { $0.choice = nil }
+        await shot("2-pi") { $0.source = .raspberry }
+        await shot("2-pi-recherche") { $0.source = .raspberry; $0.search = "player" }
+        await shot("3-lien") { $0.source = .link; $0.linkText = "home-assistant/operating-system"; $0.linkResults = links }
+        await shot("4-fichier") { $0.source = .file; $0.choice = nil }
+        await shot("5-disque") { $0.step = .drive; $0.selectedID = "disk4" }
+        await shot("6-gravure") { $0.selectedID = "disk4"
+            $0.stage = .flashing(.init(phase: .writing, fraction: 0.42, bytes: 1_218_000_000, bytesPerSecond: 38_000_000)) }
+        await shot("7-fini") { $0.selectedID = "disk4"
+            $0.stage = .done(.init(bytes: 2_900_000_000, sha256: "", seconds: 141, ejected: true)) }
+        await shot("8-echec") { $0.stage = .failed("La vérification a échoué : le contenu relu ne correspond pas à l'image.") }
     }
 }
 #endif

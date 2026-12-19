@@ -3,7 +3,7 @@ import CryptoKit
 import Foundation
 
 public final class Flasher: @unchecked Sendable {
-    public enum Phase: Sendable { case preparing, writing, finishing, verifying }
+    public enum Phase: Sendable { case downloading, checking, preparing, writing, finishing, verifying }
 
     public struct Progress: Sendable {
         public let phase: Phase
@@ -39,14 +39,7 @@ public final class Flasher: @unchecked Sendable {
     }
 
     /// Raison pour laquelle cette image ne peut pas aller sur ce disque, ou nil.
-    public static func obstacle(image: ImageInfo, drive: Drive) -> String? {
-        if !drive.isWritable { return "Protégé en écriture" }
-        if image.minimumSize > drive.size { return "Trop petit pour cette image" }
-        if let disks = try? Drives.physicalDisks(containing: image.url.path), disks.contains(drive.id) {
-            return "Contient l'image à graver"
-        }
-        return nil
-    }
+    public static func obstacle(image: ImageInfo, drive: Drive) -> String? { ImageChoice.file(image).obstacle(on: drive) }
 
     /// Bloquant : à lancer hors du fil principal.
     public func run(image: ImageInfo, drive: Drive, allowVirtual: Bool = false,
