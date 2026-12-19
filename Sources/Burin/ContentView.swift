@@ -22,7 +22,8 @@ struct ContentView: View {
         }
         .frame(minWidth: 860, minHeight: 580)
         .tint(.copper)
-        .onAppear { model.startWatching(); model.loadCatalog() }
+        .onAppear { model.startWatching(); model.startCatalog() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.refreshIfStale() }
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first, !model.isBusy else { return false }
             if url.isFileURL { model.load(url) } else {
@@ -67,69 +68,167 @@ private struct ImageStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            StepTitle("Que veux-tu graver ?")
-            Picker("Source", selection: $model.source) {
-                ForEach(AppModel.Source.allCases, id: \.self) { Text($0.rawValue) }
-            }
-            .pickerStyle(.segmented).labelsHidden().controlSize(.large)
-            .onChange(of: model.source) { model.notice = nil }
+            StepTitle("Que veux-tu flasher ?")
+            SourceTabs(selection: $model.source).onChange(of: model.source) { model.notice = nil }
             if let notice = model.notice { Notice(text: notice) }
             switch model.source {
-            case .pc: catalog(.pc)
-            case .raspberry: catalog(.raspberry)
+            case .windows: WindowsPane(model: model)
             case .link: LinkPane(model: model)
             case .file: FilePane(model: model)
+            case .pc, .raspberry, .boards, .network, .tools: catalog
             }
         }
         .padding(.horizontal, 26).padding(.top, 30).padding(.bottom, 18)
     }
 
-    @ViewBuilder private func catalog(_ family: SystemImage.Family) -> some View {
-        let systems = model.systems(family)
-        if family == .raspberry {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Chercher un système", text: $model.search).textFieldStyle(.plain)
-            }
-            .padding(.horizontal, 12).frame(height: 36)
-            .background(Color.card, in: .rect(cornerRadius: 10))
-            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.hairline) }
-        } else {
-            Text("Pour les PC et les Mac à processeur Intel.").foregroundStyle(.secondary)
+    private var hint: String {
+        switch model.source {
+        case .pc: "Chercher un système pour PC ou Mac Intel"
+        case .raspberry: "Chercher un système pour Raspberry Pi"
+        case .boards: "Chercher une carte : Orange Pi, Banana Pi, Rock, Odroid…"
+        case .network: "Chercher un pare-feu, un routeur ou un serveur"
+        case .tools: "Chercher un outil de dépannage ou de sécurité"
+        case .windows, .link, .file: ""
         }
-        if model.catalog == nil {
-            VStack(spacing: 12) { ProgressView(); Text("Recherche des dernières versions…").foregroundStyle(.secondary) }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if systems.isEmpty {
+    }
+
+    @ViewBuilder private var catalog: some View {
+        let systems = model.systems(model.source.family)
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Chercher", text: $model.search, prompt: Text(hint).foregroundStyle(.secondary)).textFieldStyle(.plain)
+            if !model.search.isEmpty {
+                Button("Effacer la recherche", systemImage: "xmark.circle.fill") { model.search = "" }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 12).frame(height: 36)
+        .background(Color.card, in: .rect(cornerRadius: 10))
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.hairline) }
+        if !systems.isEmpty {
+            SystemList(model: model, systems: systems).id(model.source)
+        } else {
             VStack(spacing: 12) {
-                if !model.search.isEmpty, family == .raspberry { Text("Aucun système ne correspond à « \(model.search) ».") } else {
+                if !model.search.isEmpty, !model.catalog.systems.isEmpty {
+                    Text("Rien ici pour « \(model.search) ».")
+                    // Le système cherché est peut-être rangé dans un autre onglet.
+                    ForEach(AppModel.Source.allCases.filter { $0.family != nil && $0 != model.source }, id: \.self) { other in
+                        let count = model.systems(other.family).count
+                        if count > 0 { Button("Voir dans \(other.rawValue) (\(count))") { model.source = other } }
+                    }
+                } else if model.isRefreshing {
+                    ProgressView()
+                    Text("Recherche des dernières versions…")
+                } else {
                     Text("Le catalogue ne répond pas. Vérifie ta connexion à Internet.")
-                    Button("Réessayer", action: model.reloadCatalog)
+                    Button("Réessayer", action: model.refreshCatalog)
                 }
             }
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            SystemList(model: model, systems: systems)
-            footer
         }
+        footer
     }
 
-    @ViewBuilder private var footer: some View {
-        let missing = model.catalog?.unavailable ?? []
-        if !missing.isEmpty || model.storedBytes > 0 {
-            HStack {
-                if !missing.isEmpty {
-                    Text("Sans réponse : \(missing.joined(separator: ", "))")
-                    Button("Réessayer", action: model.reloadCatalog)
+    private var footer: some View {
+        HStack(spacing: 8) {
+            if model.isRefreshing {
+                ProgressView().controlSize(.small)
+                Text("Mise à jour de la liste…")
+            } else if let date = model.catalog.checked {
+                Text("Liste à jour \(updated(date))")
+                Button("Actualiser", action: model.refreshCatalog)
+            }
+            if !model.isRefreshing, !model.catalog.unavailable.isEmpty {
+                Text("Sans réponse : \(model.catalog.unavailable.joined(separator: ", "))").lineLimit(1).truncationMode(.tail)
+            }
+            Spacer()
+            if model.storedBytes > 0 {
+                Text("Images gardées : \(formatBytes(model.storedBytes))")
+                Button("Supprimer…", action: model.removeDownloads)
+            }
+        }
+        .font(.callout).foregroundStyle(.secondary).buttonStyle(.link).frame(height: 18)
+    }
+
+    private func updated(_ date: Date) -> String {
+        let time = date.formatted(date: .omitted, time: .shortened)
+        return Calendar.current.isDateInToday(date) ? "à \(time)" : "le \(date.formatted(.dateTime.day().month(.wide))) à \(time)"
+    }
+}
+
+/// Onglets à largeur naturelle : huit choix ne tiennent pas dans un sélecteur segmenté.
+private struct SourceTabs: View {
+    @Binding var selection: AppModel.Source
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(AppModel.Source.allCases, id: \.self) { source in
+                let isSelected = source == selection
+                Button { selection = source } label: {
+                    Text(source.rawValue).fontWeight(isSelected ? .semibold : .regular).fixedSize()
+                        .frame(maxWidth: .infinity).frame(height: 30)
+                        .padding(.horizontal, 5)
+                        .foregroundStyle(isSelected ? AnyShapeStyle(Color.copper) : AnyShapeStyle(.primary))
+                        .background { if isSelected { RoundedRectangle(cornerRadius: 8).fill(Color.selectedTab).shadow(color: .black.opacity(0.14), radius: 1.5, y: 1) } }
+                        .contentShape(.rect)
                 }
-                Spacer()
-                if model.storedBytes > 0 {
-                    Text("Images gardées sur ce Mac : \(formatBytes(model.storedBytes))")
-                    Button("Supprimer…", action: model.removeDownloads)
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Color.hairline.opacity(0.6), in: .rect(cornerRadius: 10))
+    }
+}
+
+/// Microsoft ne publie pas d'adresse fixe pour ses ISO : on ouvre sa page, puis Burin prépare la clé.
+private struct WindowsPane: View {
+    @ObservedObject var model: AppModel
+    @Environment(\.openURL) private var openURL
+
+    private let pages = [
+        ("Windows 11", "PC à processeur Intel ou AMD", "https://www.microsoft.com/fr-fr/software-download/windows11"),
+        ("Windows 11 Arm64", "PC à processeur ARM", "https://www.microsoft.com/fr-fr/software-download/windows11arm64"),
+        ("Windows 10", "Plus de mises à jour de sécurité gratuites", "https://www.microsoft.com/fr-fr/software-download/windows10ISO"),
+        ("Windows Server 2025", "Version d'évaluation de 180 jours", "https://www.microsoft.com/fr-fr/evalcenter/download-windows-server-2025"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("1. Télécharge l'ISO chez Microsoft").font(.headline)
+            VStack(spacing: 8) {
+                ForEach(pages, id: \.0) { name, detail, address in
+                    Button { if let url = URL(string: address) { openURL(url) } } label: {
+                        HStack(spacing: 14) {
+                            SystemLogo(system: .symbol("macwindow"), size: 36)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(name).font(.body.weight(.semibold))
+                                Text(detail).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "arrow.up.right").foregroundStyle(Color.copper)
+                        }
+                        .padding(9)
+                        .background(Color.card, in: .rect(cornerRadius: 13))
+                        .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.hairline) }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Ouvre la page de Microsoft dans le navigateur")
                 }
             }
-            .font(.callout).foregroundStyle(.secondary).buttonStyle(.link)
+            Text("2. Donne-la à Burin").font(.headline).padding(.top, 6)
+            HStack(spacing: 12) {
+                Button("Choisir l'ISO…", action: model.chooseImage).controlSize(.large).disabled(model.isLoadingImage)
+                if model.isLoadingImage { ProgressView().controlSize(.small) }
+                Text("Burin prépare une clé qui démarre, pour PC en UEFI.").foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            if WindowsMedia.splitter == nil {
+                Text("Les ISO récentes demandent l'outil gratuit wimlib. Dans le Terminal : **brew install wimlib**")
+                    .font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+            }
         }
     }
 }
@@ -142,7 +241,7 @@ private struct SystemList: View {
         ScrollView {
             LazyVStack(spacing: 8) {
                 ForEach(systems) { system in
-                    SystemRow(system: system, isSelected: model.choice == .system(system)) { model.choose(system) }
+                    SystemRow(system: system, isSelected: model.choice?.systemID == system.id) { model.choose(system) }
                 }
             }
             .padding(.vertical, 2)
@@ -331,7 +430,7 @@ private struct WorkView: View {
 
     private struct Item { let title: String; let phases: [Flasher.Phase] }
     private var items: [Item] {
-        var items = [Item(title: "Gravure", phases: [.preparing, .writing, .finishing]),
+        var items = [Item(title: "Flash", phases: [.preparing, .writing, .finishing]),
                      Item(title: "Vérification du disque", phases: [.verifying])]
         if case .system = model.choice {
             items = [Item(title: "Téléchargement", phases: [.downloading]), Item(title: "Contrôle de l'image", phases: [.checking])] + items
@@ -371,15 +470,18 @@ private struct WorkView: View {
         case .downloading: "Téléchargement"
         case .checking: "Contrôle de l'image"
         case .preparing: "Préparation du disque"
-        case .writing: "Gravure"
+        case .writing: "Flash"
         case .finishing: "Finalisation"
         case .verifying: "Vérification"
         }
     }
 
+    private var isWindows: Bool { if case .file(let file) = model.choice { file.isWindows } else { false } }
+
     private var detail: String {
         switch progress.phase {
         case .checking: return "Comparaison avec l'empreinte officielle. Rien n'est encore effacé."
+        case .preparing where isWindows: return "Effacement de la clé et lecture de l'ISO."
         case .preparing: return "macOS va te demander ton mot de passe pour ce disque."
         case .finishing: return "Ne débranche pas le disque."
         case .downloading, .writing, .verifying:
@@ -399,13 +501,16 @@ private struct DoneView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            StepTitle("Gravé et vérifié")
+            StepTitle("Flashé et vérifié")
             Text(result.ejected ? "Tu peux retirer le disque." : "Éjecte le disque dans le Finder avant de le retirer.")
                 .font(.title3)
             Text("\(formatBytes(result.bytes)) en \(duration(result.seconds))").foregroundStyle(.secondary)
+            if !result.isLikelyBootable {
+                Notice(text: "Cette image n'a pas de table de partitions : l'appareil risque de ne pas démarrer dessus.").padding(.top, 8)
+            }
             Spacer()
             HStack(spacing: 10) {
-                Button("Graver la même sur un autre disque") { model.startOver(keepingImage: true) }
+                Button("Flasher la même sur un autre disque") { model.startOver(keepingImage: true) }
                 Button("Autre image") { model.startOver(keepingImage: false) }
             }
             .controlSize(.large)

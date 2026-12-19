@@ -37,9 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard AppModel.shared.isBusy else { return .terminateNow }
         let alert = NSAlert()
-        alert.messageText = "Une gravure est en cours"
-        alert.informativeText = "Si tu quittes maintenant, le disque restera inutilisable jusqu'à la prochaine gravure."
-        alert.addButton(withTitle: "Continuer la gravure")
+        alert.messageText = "Un flash est en cours"
+        alert.informativeText = "Si tu quittes maintenant, le disque restera inutilisable jusqu'au prochain flash."
+        alert.addButton(withTitle: "Continuer le flash")
         alert.addButton(withTitle: "Quitter quand même")
         return alert.runModal() == .alertFirstButtonReturn ? .terminateCancel : .terminateNow
     }

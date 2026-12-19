@@ -15,7 +15,7 @@ public struct Drive: Identifiable, Hashable, Sendable {
 }
 
 public enum Drives {
-    /// Disques qu'on peut graver. Le disque de démarrage et les disques internes
+    /// Disques qu'on peut flasher. Le disque de démarrage et les disques internes
     /// fixes n'apparaissent jamais ici : c'est la première protection.
     public static func list(allowVirtual: Bool = false) throws -> [Drive] {
         let system = try physicalDisks(containing: "/")
@@ -71,6 +71,17 @@ public enum Drives {
 
     static func unmount(_ drive: Drive) throws {
         try runTool("/usr/sbin/diskutil", ["unmountDisk", "force", drive.id])
+    }
+
+    static func mountPoint(of volume: String) throws -> URL {
+        // Le montage suit l'effacement de peu : on lui laisse quelques secondes.
+        for _ in 0..<20 {
+            if let path = try plist(["info", "-plist", volume])["MountPoint"] as? String, !path.isEmpty {
+                return URL(fileURLWithPath: path, isDirectory: true)
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        throw BurinError("La clé a été effacée mais macOS ne l'a pas montée. Débranche-la, rebranche-la et réessaie.")
     }
 
     static func eject(_ drive: Drive) throws {

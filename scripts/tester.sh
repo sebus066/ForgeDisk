@@ -26,26 +26,26 @@ disque() { # nom taille → crée un disque virtuel, écrit son identifiant dans
   hdiutil attach -nomount -imagekey diskimage-class=CRawDiskImage "$1.disk" | awk 'NR==1{print $1}' > "$1.dev"
 }
 verdict() { if [ "$2" = 0 ]; then echo "ok      $1"; else echo "ÉCHEC   $1"; echo x >> "$t/echecs"; [ -f "$1.log" ] && cat "$1.log"; fi; }
-graver() { local n=$1 f=$2; shift 2; "$cli" graver "$f" "$(basename "$(cat "$n.dev")")" --oui --virtuel "$@" > "$n.log" 2>&1; }
+flasher() { local n=$1 f=$2; shift 2; "$cli" flasher "$f" "$(basename "$(cat "$n.dev")")" --oui --virtuel "$@" > "$n.log" 2>&1; }
 
 bon() { # nom fichier : le contenu du disque doit être identique à l'image
-  graver "$1" "$2" && cmp -n "$(stat -f %z i.img)" i.img "$1.disk" >> "$1.log" 2>&1
+  flasher "$1" "$2" && cmp -n "$(stat -f %z i.img)" i.img "$1.disk" >> "$1.log" 2>&1
   verdict "$1" $?
 }
 refus() { # nom fichier message options… : doit échouer avec ce message
   local n=$1 f=$2 m=$3; shift 3
-  ! graver "$n" "$f" "$@" && grep -q "$m" "$n.log"
+  ! flasher "$n" "$f" "$@" && grep -q "$m" "$n.log"
   verdict "$n" $?
 }
 
-# hdiutil supporte mal les créations simultanées : on les enchaîne, puis on grave en parallèle.
+# hdiutil supporte mal les créations simultanées : on les enchaîne, puis on flashe en parallèle.
 for n in brut gz bz2 xz zst zip crochets corruption annulation tronque; do disque $n 64m; done
 disque xz-double 80m; disque trop-petit 20m; disque deborde 30m
 
 bon brut i.img & bon gz i.img.gz & bon bz2 i.img.bz2 & bon xz i.img.xz & wait
 bon zst i.img.zst & bon zip i.zip & bon crochets crochets.zip & bon xz-double double.xz & wait
 refus corruption i.img "vérification a échoué" --simuler-corruption &
-refus annulation i.img "annulée" --simuler-annulation &
+refus annulation i.img "annulé" --simuler-annulation &
 refus tronque tronque.xz "abîmée" &
 refus trop-petit i.img.xz "Trop petit" &
 refus deborde i.img.bz2 "plus grande que le disque" & wait
@@ -60,7 +60,7 @@ cmp -s petit.img trop-petit.disk; verdict "refus sans rien écrire" $?
 systeme=$(diskutil info -plist / | plutil -extract APFSPhysicalStores.0.APFSPhysicalStore raw - | sed 's/s[0-9]*$//')
 ! "$cli" disques --virtuel | grep -qE "^($systeme|$(diskutil info -plist / | plutil -extract ParentWholeDisk raw -))[[:space:]]"; verdict "disque système jamais listé" $?
 ! "$cli" disques | grep -q "Disk Image"; verdict "disques virtuels cachés par défaut" $?
-"$cli" graver i.img "$systeme" --oui 2>&1 | grep -q "n'est pas un disque amovible"; verdict "gravure du disque système refusée" $?
+"$cli" flasher i.img "$systeme" --oui 2>&1 | grep -q "n'est pas un disque amovible"; verdict "flash du disque système refusé" $?
 
 cat > passeur.py <<'P'
 import os, socket, sys

@@ -15,7 +15,8 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
 
     // Utilisés seulement par la file (en série) de la session pendant le transfert.
     private var file: FileHandle?
-    private var hasher = SHA256()
+    private var hasher: any HashFunction = SHA256()
+    private var checksum: SystemImage.Checksum
     private var received: Int64 = 0
     private var resumedFrom: Int64 = 0
     private var expected: Int64?
@@ -26,6 +27,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
     public init(_ system: SystemImage, folder: URL = Downloader.defaultFolder,
                 onProgress: @escaping (Flasher.Progress) -> Void) {
         self.system = system
+        checksum = system.checksum
         self.folder = folder
         self.onProgress = onProgress
     }
@@ -67,6 +69,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         }
         onProgress(.init(phase: .downloading, fraction: 0, bytes: 0, bytesPerSecond: 0))
 
+        if case .published(let address) = system.checksum { checksum = .download(try publishedChecksum(address)) }
         try openPart(part)
         defer { try? file?.close() }
         try checkSpace()
@@ -78,18 +81,42 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
 
         onProgress(.init(phase: .checking, fraction: nil, bytes: received, bytesPerSecond: 0))
         let actual: String
-        switch system.checksum {
+        switch checksum {
         case .download: actual = hex(hasher.finalize())
         case .extracted: actual = try extractedHash(part)
-        case .none: actual = ""
+        case .published, .none: actual = checksum.value
         }
-        guard actual == system.checksum.value else {
+        guard actual == checksum.value else {
             try? FileManager.default.removeItem(at: part)
-            throw BurinError("Le fichier téléchargé ne correspond pas à l'empreinte officielle. Il a été supprimé, rien n'a été gravé.")
+            throw BurinError("Le fichier téléchargé ne correspond pas à l'empreinte officielle. Il a été supprimé, rien n'a été flashé.")
         }
         try FileManager.default.moveItem(at: part, to: target)
         return target
     }
+
+    private func newHasher() -> any HashFunction {
+        switch checksum.value.count {
+        case 32: Insecure.MD5()
+        case 128: SHA512()
+        default: SHA256()
+        }
+    }
+
+    private func publishedChecksum(_ address: URL) throws -> String {
+        let done = DispatchSemaphore(value: 0)
+        let box = Box()
+        let task = URLSession.shared.dataTask(with: URLRequest(url: address, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)) { data, response, _ in
+            if (response as? HTTPURLResponse)?.statusCode == 200, let data {
+                box.value = LinkResolver.checksum(in: String(decoding: data, as: UTF8.self), for: self.system.url.lastPathComponent)
+            }
+            done.signal()
+        }
+        task.resume()
+        done.wait()
+        guard let sha = box.value else { throw BurinError("L'empreinte officielle de cette image est introuvable. Réessaie plus tard.") }
+        return sha
+    }
+    private final class Box: @unchecked Sendable { var value: String? }
 
     private func openPart(_ part: URL) throws {
         if !FileManager.default.fileExists(atPath: part.path) {
@@ -99,6 +126,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         }
         let handle = try FileHandle(forUpdating: part)
         file = handle
+        hasher = newHasher()
         // L'empreinte couvre tout le fichier : on relit ce qui est déjà là.
         while let data = try autoreleasepool(invoking: { try handle.read(upToCount: 4 << 20) }), !data.isEmpty {
             if isCancelled { throw BurinError.cancelled }
@@ -110,7 +138,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
 
     private func restart() throws {
         try file?.truncate(atOffset: 0)
-        hasher = SHA256()
+        hasher = newHasher()
         received = 0
     }
 
@@ -165,7 +193,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         let size = 4 << 20
         let buffer = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: 16384)
         defer { buffer.deallocate() }
-        var hash = SHA256(), total: Int64 = 0
+        var hash = newHasher(), total: Int64 = 0
         while true {
             if isCancelled { throw BurinError.cancelled }
             let n = try stream.read(buffer, size)
@@ -186,7 +214,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         onProgress(.init(phase: phase, fraction: fraction.map { min(1, $0) }, bytes: bytes, bytesPerSecond: speed))
     }
 
-    private func hex(_ digest: SHA256.Digest) -> String { digest.map { String(format: "%02x", $0) }.joined() }
+    private func hex(_ digest: any Digest) -> String { digest.map { String(format: "%02x", $0) }.joined() }
 
     // MARK: URLSessionDataDelegate
 

@@ -2,13 +2,20 @@ import CryptoKit
 import Foundation
 
 /// Un système proposé au téléchargement. Son empreinte vient toujours d'une source HTTPS officielle.
-public struct SystemImage: Identifiable, Hashable, Sendable {
-    public enum Family: String, Sendable { case pc = "PC", raspberry = "Raspberry Pi", link = "Lien" }
-    public enum Checksum: Hashable, Sendable {
+public struct SystemImage: Identifiable, Hashable, Codable, Sendable {
+    public enum Family: String, Codable, Sendable {
+        case pc = "PC", raspberry = "Raspberry Pi", boards = "Autres cartes"
+        case network = "Pare-feu et serveurs", tools = "Outils", link = "Lien"
+    }
+    /// L'algorithme (MD5, SHA-256 ou SHA-512) se déduit de la longueur.
+    public enum Checksum: Hashable, Codable, Sendable {
         case download(String)    // empreinte du fichier téléchargé
         case extracted(String)   // empreinte de l'image une fois décompressée
-        case none                // lien personnel dont l'auteur ne publie pas d'empreinte
-        public var value: String { switch self { case .download(let v), .extracted(let v): v; case .none: "" } }
+        case published(URL)      // empreinte à lire à cette adresse au moment du téléchargement
+        case none                // l'auteur ne publie pas d'empreinte
+        public var value: String {
+            switch self { case .download(let v), .extracted(let v): v; case .published(let u): u.absoluteString; case .none: "" }
+        }
     }
 
     public let family: Family
@@ -21,7 +28,7 @@ public struct SystemImage: Identifiable, Hashable, Sendable {
     public let icon: URL?
 
     public var id: String { family.rawValue + name + url.absoluteString }
-    /// Place nécessaire sur le disque à graver, si on la connaît.
+    /// Place nécessaire sur le disque à flasher, si on la connaît.
     public var minimumDriveSize: Int64 { extractedSize ?? downloadSize ?? 0 }
 
     public init(family: Family, name: String, detail: String, url: URL, downloadSize: Int64?,
@@ -33,40 +40,110 @@ public struct SystemImage: Identifiable, Hashable, Sendable {
 
     /// Distingue les versions d'un même nom de fichier dans le dossier de téléchargement.
     var cacheKey: String {
-        let source = checksum == .none
-            ? SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
-            : checksum.value
-        return String(source.prefix(12))
+        switch checksum {
+        case .download(let sha), .extracted(let sha): String(sha.prefix(12))
+        case .published, .none:
+            String(SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined().prefix(12))
+        }
     }
 }
 
 public enum Catalog {
+    /// Ce qu'une source a donné la dernière fois qu'elle a répondu.
+    struct Snapshot: Codable, Sendable { var date: Date; var systems: [SystemImage] }
+
     public struct Listing: Sendable {
-        public var systems: [SystemImage] = []
-        /// Sources qui n'ont pas répondu : les autres restent utilisables.
-        public var unavailable: [String] = []
+        var snapshots: [String: Snapshot] = [:]
+        /// Sources muettes dont on n'a aucune version gardée.
+        public internal(set) var unavailable: [String] = []
+        /// Dernière recherche terminée, même si certaines sources n'ont pas répondu.
+        public internal(set) var checked: Date?
+        public internal(set) var systems: [SystemImage] = []
+
+        public init() {}
+
+        mutating func rebuild() {
+            let own = Set(snapshots.keys)
+            var seen = Set<String>()
+            systems = Catalog.sources.flatMap { source in
+                (snapshots[source.name]?.systems ?? []).filter { system in
+                    // Le catalogue général recoupe nos sources officielles : elles passent devant.
+                    source.name != "Quickemu" || !Catalog.isCovered(system, by: own)
+                }
+            }.filter { seen.insert($0.id).inserted }
+        }
     }
 
-    public static func load() async -> Listing {
-        let sources: [(String, @Sendable () async throws -> [SystemImage])] = [
-            ("Ubuntu", ubuntu), ("Linux Mint", mint), ("Debian", debian),
-            ("Fedora", fedora), ("Arch Linux", arch), ("Raspberry Pi", raspberry),
-        ]
-        return await withTaskGroup(of: (Int, [SystemImage]?).self) { group in
-            for (index, source) in sources.enumerated() {
-                group.addTask {
-                    let found = try? await source.1()
-                    return (index, found?.isEmpty == false ? found : nil)
-                }
+    struct Source: Sendable {
+        let name: String
+        let load: @Sendable () async throws -> [SystemImage]
+    }
+
+    /// L'ordre est celui de l'affichage.
+    static let sources: [Source] = [
+        Source(name: "Ubuntu", load: ubuntu), Source(name: "Linux Mint", load: mint), Source(name: "Debian", load: debian),
+        Source(name: "Fedora", load: fedora), Source(name: "Arch Linux", load: arch), Source(name: "Quickemu", load: quickemu),
+        Source(name: "Raspberry Pi", load: raspberry), Source(name: "Armbian", load: armbian),
+        Source(name: "OPNsense", load: opnsense), Source(name: "OpenWrt", load: openwrt), Source(name: "IPFire", load: ipfire),
+        Source(name: "VyOS", load: vyos), Source(name: "Proxmox", load: proxmox), Source(name: "XCP-ng", load: xcpng),
+        Source(name: "TrueNAS", load: truenas), Source(name: "OpenMediaVault", load: openmediavault),
+        Source(name: "Home Assistant", load: homeAssistant),
+        Source(name: "Tails", load: tails), Source(name: "Kali", load: kali), Source(name: "SystemRescue", load: systemRescue),
+        Source(name: "GParted", load: gparted), Source(name: "Clonezilla", load: clonezilla),
+        Source(name: "Rescuezilla", load: rescuezilla),
+    ]
+
+    static func isCovered(_ system: SystemImage, by own: Set<String>) -> Bool {
+        let n = system.name
+        if own.contains("Ubuntu"), n.hasPrefix("Ubuntu "), n.dropFirst(7).first?.isNumber == true { return true }
+        if own.contains("Arch Linux"), n.hasPrefix("Arch Linux") { return true }
+        if own.contains("Debian"), n.hasPrefix("Debian"), ["GNOME", "KDE", "Xfce", "installation réseau"].contains(where: n.hasSuffix) { return true }
+        if own.contains("Fedora"), n.hasPrefix("Fedora"), ["Workstation", "KDE"].contains(where: n.hasSuffix) { return true }
+        return false
+    }
+
+    // MARK: Mise à jour
+
+    private struct Stored: Codable { var checked: Date?; var snapshots: [String: Snapshot] }
+    static let storage = URL.applicationSupportDirectory.appending(path: "local.burin/catalogue.json")
+
+    /// Dernière liste connue, affichée tout de suite et sans réseau.
+    public static func stored(at file: URL? = nil) -> Listing {
+        guard let data = try? Data(contentsOf: file ?? storage),
+              let stored = try? JSONDecoder().decode(Stored.self, from: data) else { return Listing() }
+        var listing = Listing()
+        listing.snapshots = stored.snapshots
+        listing.checked = stored.checked
+        listing.rebuild()
+        return listing
+    }
+
+    /// Interroge toutes les sources. Celle qui ne répond pas garde sa dernière version connue.
+    public static func refresh(_ previous: Listing, file: URL? = nil,
+                               onUpdate: @escaping @Sendable (Listing) async -> Void = { _ in }) async -> Listing {
+        await refresh(previous, sources: sources, file: file ?? storage, onUpdate: onUpdate)
+    }
+
+    static func refresh(_ previous: Listing, sources: [Source], file: URL,
+                        onUpdate: @escaping @Sendable (Listing) async -> Void) async -> Listing {
+        var listing = previous, hasAnswer = false
+        listing.unavailable = []
+        await withTaskGroup(of: (String, [SystemImage]?).self) { group in
+            for source in sources { group.addTask { (source.name, try? await source.load()) } }
+            for await (name, systems) in group {
+                if let systems, !systems.isEmpty { listing.snapshots[name] = Snapshot(date: Date(), systems: systems); hasAnswer = true }
+                else if listing.snapshots[name] == nil { listing.unavailable.append(name) }
+                listing.rebuild()
+                await onUpdate(listing)
             }
-            var results = [[SystemImage]?](repeating: nil, count: sources.count)
-            for await (index, systems) in group { results[index] = systems }
-            var listing = Listing()
-            for (source, systems) in zip(sources, results) {
-                if let systems { listing.systems += systems } else { listing.unavailable.append(source.0) }
-            }
-            return listing
         }
+        // Tout a échoué : sans doute pas de réseau. On ne prétend pas avoir vérifié.
+        if hasAnswer { listing.checked = Date() }
+        if let data = try? JSONEncoder().encode(Stored(checked: listing.checked, snapshots: listing.snapshots)) {
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: file, options: .atomic)
+        }
+        return listing
     }
 
     // MARK: PC
@@ -158,11 +235,12 @@ public enum Catalog {
         return await withSizes([pc("Arch Linux", "Installation en ligne de commande", root + file, nil, sha)])
     }
 
-    private static let editions = ["gnome": "GNOME", "kde": "KDE", "xfce": "Xfce", "cinnamon": "Cinnamon",
+    static let editions = ["gnome": "GNOME", "kde": "KDE", "xfce": "Xfce", "cinnamon": "Cinnamon",
                                    "netinst": "installation réseau"]
 
-    private static func pc(_ name: String, _ detail: String, _ url: String, _ size: Int64?, _ sha: String) -> SystemImage {
-        SystemImage(family: .pc, name: name, detail: detail, url: URL(string: url)!, downloadSize: size,
+    static func pc(_ name: String, _ detail: String, _ url: String, _ size: Int64?, _ sha: String,
+                   _ family: SystemImage.Family = .pc) -> SystemImage {
+        SystemImage(family: family, name: name, detail: detail, url: URL(string: url)!, downloadSize: size,
                     extractedSize: nil, checksum: .download(sha.lowercased()))
     }
 
@@ -202,23 +280,28 @@ public enum Catalog {
         return systems.filter { seen.insert($0.id).inserted }
     }
 
+    /// Complète la taille d'un système que son catalogue n'indique pas.
+    public static func measured(_ system: SystemImage) async -> SystemImage {
+        system.downloadSize == nil ? await withSizes([system])[0] : system
+    }
+
     // MARK: Outils
 
     static func fetch(_ address: String) async throws -> Data {
-        var request = URLRequest(url: URL(string: address)!, timeoutInterval: 20)
+        var request = URLRequest(url: URL(string: address)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         request.cachePolicy = .reloadRevalidatingCacheData
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw BurinError("\(address) ne répond pas.") }
         return data
     }
 
-    /// Lit un fichier d'empreintes au format de `sha256sum`.
+    /// Lit les SHA-256 d'un fichier d'empreintes, au format GNU (« sha  nom ») ou BSD (« SHA256 (nom) = sha »).
     static func sums(_ address: String) async throws -> [(String, String)] {
-        String(decoding: try await fetch(address), as: UTF8.self).split(separator: "\n").compactMap { line in
-            let parts = line.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
-            guard parts.count == 2, parts[0].count == 64 else { return nil }
-            let name = parts[1].drop { $0 == " " || $0 == "*" }
-            return name.contains("/") ? nil : (String(name), String(parts[0]))
+        String(decoding: try await fetch(address), as: UTF8.self).split(whereSeparator: \.isNewline).compactMap { line in
+            let words = line.split(whereSeparator: { " \t*()=".contains($0) }).map(String.init).filter { $0 != "SHA256" }
+            guard words.count == 2, let sha = words.first(where: { $0.wholeMatch(of: #/[0-9a-fA-F]{64}/#) != nil }),
+                  let name = words.first(where: { $0 != sha }), !name.contains("/") else { return nil }
+            return (name, sha)
         }
     }
 
@@ -227,7 +310,7 @@ public enum Catalog {
         await withTaskGroup(of: (Int, Int64?).self) { group in
             for (index, system) in systems.enumerated() {
                 group.addTask {
-                    var request = URLRequest(url: system.url, timeoutInterval: 10)
+                    var request = URLRequest(url: system.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
                     request.httpMethod = "HEAD"
                     let response = try? await URLSession.shared.data(for: request).1
                     let size = response?.expectedContentLength ?? -1
@@ -238,11 +321,11 @@ public enum Catalog {
             for await (index, size) in group {
                 let s = systems[index]
                 result[index] = SystemImage(family: s.family, name: s.name, detail: s.detail, url: s.url,
-                                            downloadSize: size, extractedSize: nil, checksum: s.checksum)
+                                            downloadSize: size, extractedSize: s.extractedSize, checksum: s.checksum, icon: s.icon)
             }
             return result
         }
     }
 
-    private static func older(_ a: String, _ b: String) -> Bool { a.compare(b, options: .numeric) == .orderedAscending }
+    static func older(_ a: String, _ b: String) -> Bool { a.compare(b, options: .numeric) == .orderedAscending }
 }

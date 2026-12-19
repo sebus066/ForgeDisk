@@ -4,7 +4,7 @@ public struct BurinError: LocalizedError, Equatable {
     public let message: String
     public init(_ message: String) { self.message = message }
     public var errorDescription: String? { message }
-    public static let cancelled = BurinError("Gravure annulée.")
+    public static let cancelled = BurinError("Flash annulé.")
 }
 
 func errnoText(_ code: Int32 = errno) -> String { String(cString: strerror(code)) }

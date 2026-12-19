@@ -1,5 +1,6 @@
 import BurinCore
 import DiskArbitration
+import Network
 import SwiftUI
 
 @MainActor
@@ -15,14 +16,28 @@ final class AppModel: ObservableObject {
 
     /// Les deux étapes du choix, affichées à droite de la plaque.
     enum Step { case image, drive }
-    enum Source: String, CaseIterable { case pc = "PC", raspberry = "Raspberry Pi", link = "Lien ou dépôt", file = "Fichier" }
+    enum Source: String, CaseIterable { case pc = "PC", windows = "Windows", raspberry = "Raspberry Pi", boards = "Cartes"
+        case network = "Réseau", tools = "Outils", link = "Lien", file = "Fichier"
+
+        var family: SystemImage.Family? {
+            switch self {
+            case .pc: .pc
+            case .raspberry: .raspberry
+            case .boards: .boards
+            case .network: .network
+            case .tools: .tools
+            case .windows, .link, .file: nil
+            }
+        }
+    }
 
     @Published var stage = Stage.setup
     @Published var step = Step.image
     @Published var source = Source.pc
     @Published var choice: ImageChoice?
 
-    @Published var catalog: Catalog.Listing?
+    @Published var catalog = Catalog.Listing()
+    @Published var isRefreshing = false
     @Published var search = ""
     @Published var linkText = ""
     @Published var linkResults: [SystemImage] = []
@@ -42,6 +57,8 @@ final class AppModel: ObservableObject {
     private var job: FlashJob?
     private var session: DASession?
     private var refreshTask: Task<Void, Never>?
+    private var lastAttempt = Date.distantPast
+    private var network: NWPathMonitor?
 
     var isBusy: Bool { if case .flashing = stage { true } else { false } }
     var selected: Drive? { drives.first { $0.id == selectedID } }
@@ -95,27 +112,71 @@ final class AppModel: ObservableObject {
 
     // MARK: Catalogue
 
-    func loadCatalog() {
+    /// Affiche la dernière liste connue, puis la garde à jour tant que l'app est ouverte :
+    /// au lancement, chaque heure, au retour dans l'app et au retour du réseau.
+    func startCatalog() {
         storedBytes = Downloader.storedBytes()
-        guard catalog == nil else { return }
-        Task { catalog = await Catalog.load() }
+        guard !isDemo, network == nil else { return }
+        catalog = Catalog.stored()
+        let monitor = NWPathMonitor()
+        network = monitor
+        monitor.pathUpdateHandler = { path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor in AppModel.shared.refreshIfStale() }
+        }
+        monitor.start(queue: .main)
+        Task {
+            while true {
+                refreshIfStale()
+                // L'horloge murale continue pendant la veille, contrairement à une attente d'une heure.
+                try? await Task.sleep(for: .seconds(300))
+            }
+        }
     }
 
-    func reloadCatalog() { catalog = nil; loadCatalog() }
+    func refreshIfStale() {
+        let age = -(catalog.checked ?? .distantPast).timeIntervalSinceNow
+        // Liste absente ou vieille d'une heure, sans insister plus d'une fois toutes les 30 secondes.
+        if age > 3600 || age < 0 || !catalog.unavailable.isEmpty, lastAttempt.timeIntervalSinceNow < -30 { refreshCatalog() }
+    }
 
-    func systems(_ family: SystemImage.Family) -> [SystemImage] {
+    func refreshCatalog() {
+        guard !isRefreshing, !isBusy, !isDemo else { return }
+        isRefreshing = true
+        lastAttempt = Date()
+        let previous = catalog
+        // Au tout premier lancement, les systèmes s'affichent au fur et à mesure. Ensuite, la liste change d'un coup.
+        let isFirst = previous.systems.isEmpty
+        Task {
+            let listing = await Catalog.refresh(previous) { partial in
+                if isFirst { await MainActor.run { AppModel.shared.catalog = partial } }
+            }
+            catalog = listing
+            isRefreshing = false
+        }
+    }
+
+    func systems(_ family: SystemImage.Family?) -> [SystemImage] {
         let words = search.split(separator: " ")
-        return (catalog?.systems ?? []).filter { system in
-            system.family == family && words.allSatisfy { (system.name + " " + system.detail).localizedStandardContains($0) }
+        return catalog.systems.filter { system in
+            (family == nil || system.family == family) && words.allSatisfy { (system.name + " " + system.detail).localizedStandardContains($0) }
         }
     }
 
     func choose(_ system: SystemImage) {
         choice = .system(system)
         notice = system.checksum == .none
-            ? "Ce lien n'a pas d'empreinte publiée : Burin ne pourra pas contrôler que le téléchargement est intact." : nil
+            ? "Cette image n'a pas d'empreinte publiée : Burin ne pourra pas contrôler que le téléchargement est intact." : nil
         step = .drive
         refreshDrives()
+        guard system.downloadSize == nil else { return }
+        // Taille absente du catalogue : on la demande au site, pour écarter les disques trop petits.
+        Task {
+            let measured = await Catalog.measured(system)
+            guard !isBusy, choice == .system(system), measured.downloadSize != nil else { return }
+            choice = .system(measured)
+            refreshDrives()
+        }
     }
 
     func resolveLink() {
@@ -133,7 +194,7 @@ final class AppModel: ObservableObject {
     func removeDownloads() {
         let alert = NSAlert()
         alert.messageText = "Supprimer les images téléchargées ?"
-        alert.informativeText = "Cela libère \(formatBytes(storedBytes)). Il faudra les télécharger à nouveau pour les graver."
+        alert.informativeText = "Cela libère \(formatBytes(storedBytes)). Il faudra les télécharger à nouveau pour les flasher."
         alert.addButton(withTitle: "Supprimer")
         alert.addButton(withTitle: "Annuler")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -146,7 +207,7 @@ final class AppModel: ObservableObject {
     func chooseImage() {
         guard !isBusy else { return }
         let panel = NSOpenPanel()
-        panel.message = "Choisis l'image à graver (.img, .iso, .xz, .gz, .bz2, .zip, .zst)"
+        panel.message = "Choisis l'image à flasher (.img, .iso, .xz, .gz, .bz2, .zip, .zst)"
         panel.prompt = "Choisir"
         if panel.runModal() == .OK, let url = panel.url { load(url) }
     }
@@ -165,9 +226,10 @@ final class AppModel: ObservableObject {
             case .success(let info):
                 choice = .file(info)
                 step = .drive
-                if !info.hasPartitionTable {
-                    notice = "Cette image n'a pas de table de partitions : l'appareil risque de ne pas démarrer dessus. "
-                        + "C'est courant avec les ISO de Windows."
+                if info.isWindows {
+                    source = .windows
+                } else if !info.hasPartitionTable {
+                    notice = "Cette image n'a pas de table de partitions : l'appareil risque de ne pas démarrer dessus."
                 }
             case .failure(let error):
                 choice = nil
@@ -177,7 +239,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    // MARK: Gravure
+    // MARK: Flash
 
     func flash() {
         guard let choice, let drive = selected, canFlash, confirm(choice, drive) else { return }
@@ -187,7 +249,7 @@ final class AppModel: ObservableObject {
         isCancelling = false
         stage = .flashing(.init(phase: .preparing, fraction: nil, bytes: 0, bytesPerSecond: 0))
         let activity = ProcessInfo.processInfo.beginActivity(
-            options: [.userInitiated, .idleSystemSleepDisabled], reason: "Gravure d'un disque")
+            options: [.userInitiated, .idleSystemSleepDisabled], reason: "Flash d'un disque")
         Task {
             let outcome = await Task.detached {
                 Result {
@@ -209,6 +271,7 @@ final class AppModel: ObservableObject {
             if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
             storedBytes = Downloader.storedBytes()
             refreshDrives()
+            refreshIfStale()
         }
     }
 
@@ -233,7 +296,7 @@ final class AppModel: ObservableObject {
         if !choice.isVerifiable { text += "\n\nCette image n'a pas d'empreinte publiée : ne continue que si tu fais confiance à sa source." }
         alert.informativeText = text
         alert.addButton(withTitle: "Annuler")          // Entrée n'efface donc jamais rien
-        alert.addButton(withTitle: "Effacer et graver").hasDestructiveAction = true
+        alert.addButton(withTitle: "Effacer et flasher").hasDestructiveAction = true
         return alert.runModal() == .alertSecondButtonReturn
     }
 }

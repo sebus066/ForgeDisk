@@ -1,6 +1,6 @@
 import Foundation
 
-/// Transforme une adresse collée par l'utilisateur en images à graver :
+/// Transforme une adresse collée par l'utilisateur en images à flasher :
 /// lien direct, dépôt GitHub (ses « releases »), ou forme courte « auteur/projet ».
 public enum LinkResolver {
     public static func resolve(_ text: String) async throws -> [SystemImage] {
@@ -50,9 +50,9 @@ public enum LinkResolver {
         let assets: [Asset]
     }
 
-    private static func github(_ owner: String, _ project: String, tag: String? = nil) async throws -> [SystemImage] {
+    static func github(_ owner: String, _ project: String, tag: String? = nil) async throws -> [SystemImage] {
         let base = "https://api.github.com/repos/\(owner)/\(project)/releases"
-        var request = URLRequest(url: URL(string: base)!, timeoutInterval: 20)
+        var request = URLRequest(url: URL(string: base)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         if let tag { request.url = URL(string: base + "/tags/")!.appending(path: tag) }
         else { request.url?.append(queryItems: [URLQueryItem(name: "per_page", value: "10")]) }
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
@@ -97,8 +97,8 @@ public enum LinkResolver {
 
     // MARK: Lien direct
 
-    private static func direct(_ url: URL) async throws -> SystemImage {
-        var request = URLRequest(url: url, timeoutInterval: 20)
+    static func direct(_ url: URL) async throws -> SystemImage {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         request.httpMethod = "HEAD"
         let (_, response) = try await load(request)
         let accepted = (200..<300).contains(response.statusCode)
@@ -128,7 +128,7 @@ public enum LinkResolver {
         return await withTaskGroup(of: String?.self) { group in
             for candidate in candidates {
                 group.addTask {
-                    let request = URLRequest(url: candidate, timeoutInterval: 8)
+                    let request = URLRequest(url: candidate, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
                     guard let (data, response) = try? await load(request), response.statusCode == 200,
                           data.count < 1 << 20 else { return nil }
                     return checksum(in: String(decoding: data, as: UTF8.self), for: name)

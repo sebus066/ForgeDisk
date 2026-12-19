@@ -11,6 +11,8 @@ public struct ImageInfo: Equatable, Sendable {
     public let minimumSize: Int64
     public let zipEntry: String?
     public let hasPartitionTable: Bool
+    /// ISO d'installation de Windows : elle demande une préparation particulière.
+    public var isWindows = false
 
     public var name: String { url.lastPathComponent }
 }
@@ -63,8 +65,12 @@ public enum ImageSource {
         var sector = [UInt8](repeating: 0, count: 512)
         let got = try sector.withUnsafeMutableBytes { try stream.read($0.baseAddress!, 512) }
         guard got > 0 else { throw BurinError("Image vide ou illisible.") }
-        return ImageInfo(url: url, kind: kind, fileSize: size, exactSize: exact, minimumSize: minimum,
-                         zipEntry: entry, hasPartitionTable: sector[510] == 0x55 && sector[511] == 0xaa)
+        let hasTable = sector[510] == 0x55 && sector[511] == 0xaa
+        var info = ImageInfo(url: url, kind: kind, fileSize: size, exactSize: exact, minimumSize: minimum,
+                             zipEntry: entry, hasPartitionTable: hasTable)
+        // Les ISO de Windows n'ont pas de table de partitions ; les autres systèmes récents en ont une.
+        if kind == .raw, !hasTable, bytes(fd, at: 32769, count: 5) == Array("CD001".utf8) { info.isWindows = WindowsMedia.isWindows(url) }
+        return info
     }
 
     private static func bytes(_ fd: Int32, at offset: Int64, count: Int) -> [UInt8] {

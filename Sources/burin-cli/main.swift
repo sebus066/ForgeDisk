@@ -27,7 +27,7 @@ do {
     case "info" where arguments.count == 2:
         let i = try ImageSource.inspect(URL(fileURLWithPath: arguments[1]))
         print("\(i.kind.rawValue) taille=\(i.exactSize.map(String.init) ?? "inconnue") partitions=\(i.hasPartitionTable)")
-    case "graver" where arguments.count == 3:
+    case "flasher" where arguments.count == 3:
         let image = try ImageSource.inspect(URL(fileURLWithPath: arguments[1]))
         guard let drive = try Drives.list(allowVirtual: allowVirtual).first(where: { $0.id == arguments[2] }) else {
             fail("\(arguments[2]) n'est pas un disque amovible utilisable.")
@@ -46,19 +46,27 @@ do {
         }
         print("ok octets=\(result.bytes) sha256=\(result.sha256) ejecte=\(result.ejected)")
     case "catalogue":
-        let listing = await Catalog.load()
+        let file = URL(fileURLWithPath: arguments.count > 1 ? arguments[1] : NSTemporaryDirectory() + "burin-catalogue.json")
+        let listing = await Catalog.refresh(Catalog.stored(at: file), file: file)
         for s in listing.systems {
-            print([s.family.rawValue, s.name, s.downloadSize.map(formatBytes) ?? "?", s.url.absoluteString].joined(separator: "\t"))
+            print([s.family.rawValue, s.name, s.downloadSize.map(formatBytes) ?? "?", s.checksum == .none ? "SANS" : "\(s.checksum.value.count)", s.url.absoluteString].joined(separator: "\t"))
         }
         if !listing.unavailable.isEmpty { fail("Sans réponse : " + listing.unavailable.joined(separator: ", ")) }
+    case "test-windows" where arguments.count >= 3:   // ISO, dossier, [limite, outil de découpe]
+        let iso = URL(fileURLWithPath: arguments[1])
+        print("windows=\(try ImageSource.inspect(iso).isWindows)")
+        try WindowsMedia(limit: arguments.count > 3 ? Int64(arguments[3]) : nil, tool: arguments.count > 4 ? arguments[4] : nil)
+            .prepareFolder(iso: iso, folder: URL(fileURLWithPath: arguments[2]))
+        print("ok")
     case "lien" where arguments.count == 2:
         for s in try await LinkResolver.resolve(arguments[1]) {
             let check = switch s.checksum { case .none: "sans empreinte"; default: "empreinte \(s.checksum.value.prefix(8))" }
             print([s.name, s.detail, s.downloadSize.map(formatBytes) ?? "?", check].joined(separator: "\t"))
         }
-    case "test-telechargement" where arguments.count == 5:   // URL, dl|ex, empreinte, dossier
+    case "test-telechargement" where arguments.count == 5:   // URL, dl|ex|pub, empreinte ou son adresse, dossier
         let system = SystemImage(family: .pc, name: "essai", detail: "", url: URL(string: arguments[1])!, downloadSize: nil,
-                                 extractedSize: nil, checksum: ["dl": .download(arguments[3]), "ex": .extracted(arguments[3])][arguments[2]] ?? .none)
+                                 extractedSize: nil, checksum: ["dl": .download(arguments[3]), "ex": .extracted(arguments[3]),
+                                                                   "pub": URL(string: arguments[3]).map { .published($0) } ?? .none][arguments[2]] ?? .none)
         let box = Box()
         let downloader = Downloader(system, folder: URL(fileURLWithPath: arguments[4])) { p in
             if cancelEarly, p.phase == .downloading, p.bytes > 0 { box.value?.cancel() }
@@ -69,6 +77,6 @@ do {
         let fd = try DeviceOpener.receive(from: arguments[1], Array(arguments.dropFirst(2)), input: Data(count: 32))
         print(String(decoding: FileHandle(fileDescriptor: fd).readDataToEndOfFile(), as: UTF8.self))
     default:
-        fail("Usage : burin-cli disques | info IMAGE | graver IMAGE diskN --oui   [--virtuel]")
+        fail("Usage : burin-cli disques | info IMAGE | flasher IMAGE diskN --oui   [--virtuel]")
     }
 } catch { fail("Erreur : \(error.localizedDescription)") }

@@ -13,6 +13,7 @@ extension Color {
     /// Papier d'épreuve : le fond de la partie droite.
     static let paper = adaptive(rgb(0xF6F5F3), rgb(0x1C1B1B))
     static let card = adaptive(rgb(0xFFFFFF), rgb(0x2A2827))
+    static let selectedTab = adaptive(rgb(0xFFFFFF), rgb(0x4A4542))
     static let hairline = adaptive(rgb(0xE2DEDA), rgb(0x3A3735))
     /// Couleurs de la plaque, identiques en clair et en sombre.
     static let plateLight = Color(nsColor: rgb(0xB55A2E))

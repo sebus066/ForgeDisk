@@ -7,11 +7,11 @@
   <key>CFBundleExecutable</key><string>Burin</string>
   <key>CFBundleIconFile</key><string>Burin</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.1</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>CFBundleDevelopmentRegion</key><string>fr</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSRemovableVolumesUsageDescription</key><string>Burin lit les images et grave les clés et cartes que tu choisis.</string>
+  <key>NSRemovableVolumesUsageDescription</key><string>Burin lit les images et flashe les clés et cartes que tu choisis.</string>
 </dict></plist>

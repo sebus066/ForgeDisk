@@ -1,7 +1,7 @@
 import BurinCore
 import SwiftUI
 
-/// La plaque de cuivre, à gauche : résume le choix, puis se grave pendant le travail.
+/// La plaque de cuivre, à gauche : résume le choix, dont le motif se trace pendant le travail.
 struct PlateView: View {
     @ObservedObject var model: AppModel
 
@@ -29,7 +29,7 @@ struct PlateView: View {
         .foregroundStyle(Color.cut)
     }
 
-    /// Part du motif déjà gravée, sur l'ensemble du travail en cours.
+    /// Part du motif déjà tracée, sur l'ensemble du travail en cours.
     private var engraved: Double {
         switch model.stage {
         case .setup, .failed: 0
@@ -60,7 +60,7 @@ struct PlateView: View {
             row("Image", model.choice?.name ?? "À choisir", .image)
             row("Disque", model.workingDriveName ?? model.selected?.name ?? "À choisir", .drive)
             if case .setup = model.stage {
-                Button(isDownload ? "Télécharger et graver" : "Graver", action: model.flash)
+                Button(isDownload ? "Télécharger et flasher" : "Flasher", action: model.flash)
                     .buttonStyle(PrimaryPlateButton())
                     .disabled(!model.canFlash)
                     .padding(.top, 6)
@@ -95,7 +95,7 @@ struct PlateView: View {
 
 extension ImageChoice {
     var logo: SystemImageLogo {
-        switch self { case .file: .symbol("opticaldisc.fill"); case .system(let system): system.logo }
+        switch self { case .file(let file): .symbol(file.isWindows ? "macwindow" : "opticaldisc.fill"); case .system(let system): system.logo }
     }
 }
 
@@ -107,10 +107,19 @@ extension SystemImage {
             if name.hasPrefix("Raspberry Pi OS") { return .brand(.raspberrypi) }
             if name.hasPrefix("Ubuntu") { return .brand(.ubuntu) }
             return icon.map { .remote($0) } ?? .symbol("cpu")
-        case .pc:
-            let brands: [(String, Logo)] = [("Ubuntu", .ubuntu), ("Debian", .debian), ("Fedora", .fedora),
-                                            ("Linux Mint", .linuxmint), ("Arch", .archlinux)]
-            return brands.first { name.hasPrefix($0.0) }.map { .brand($0.1) } ?? .symbol("desktopcomputer")
+        case .boards: return icon.map { .remote($0) } ?? .symbol("cpu")
+        case .pc, .network, .tools:
+            // Le plus précis d'abord : « Ubuntu MATE » avant « Ubuntu ».
+            let brands: [(String, Logo)] = [
+                ("Ubuntu MATE", .ubuntumate), ("Ubuntu", .ubuntu), ("Edubuntu", .ubuntu), ("Kubuntu", .kubuntu),
+                ("Xubuntu", .xubuntu), ("Lubuntu", .lubuntu), ("Debian", .debian), ("Fedora", .fedora),
+                ("Linux Mint", .linuxmint), ("Arch Linux", .archlinux), ("Artix", .artixlinux), ("AlmaLinux", .almalinux),
+                ("Alpine", .alpinelinux), ("CentOS", .centos), ("EndeavourOS", .endeavouros), ("FreeBSD", .freebsd),
+                ("Gentoo", .gentoo), ("NixOS", .nixos), ("GNOME", .gnome), ("Kali", .kalilinux), ("Proxmox", .proxmox),
+                ("OpenWrt", .openwrt), ("OPNsense", .opnsense), ("Tails", .tails), ("TrueNAS", .truenas),
+                ("OpenMediaVault", .openmediavault), ("Home Assistant", .homeassistant)]
+            if let brand = brands.first(where: { name.hasPrefix($0.0) }) { return .brand(brand.1) }
+            return .symbol(family == .network ? "network" : family == .tools ? "wrench.and.screwdriver.fill" : "desktopcomputer")
         }
     }
 }

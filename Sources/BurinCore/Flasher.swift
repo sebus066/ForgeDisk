@@ -20,6 +20,8 @@ public final class Flasher: @unchecked Sendable {
         public let sha256: String
         public let seconds: Double
         public let ejected: Bool
+        /// Faux si l'image n'a pas de table de partitions : elle ne démarrera sans doute pas.
+        public var isLikelyBootable = true
         public init(bytes: Int64, sha256: String, seconds: Double, ejected: Bool) {
             self.bytes = bytes; self.sha256 = sha256; self.seconds = seconds; self.ejected = ejected
         }
@@ -41,22 +43,26 @@ public final class Flasher: @unchecked Sendable {
     /// Raison pour laquelle cette image ne peut pas aller sur ce disque, ou nil.
     public static func obstacle(image: ImageInfo, drive: Drive) -> String? { ImageChoice.file(image).obstacle(on: drive) }
 
+    /// Derniers contrôles, juste avant d'effacer quoi que ce soit.
+    static func validate(image: ImageInfo, drive: Drive, allowVirtual: Bool) throws {
+        // Le numéro « disk4 » peut avoir changé de main depuis l'affichage de la liste.
+        guard try Drives.list(allowVirtual: allowVirtual).contains(drive) else {
+            throw BurinError("Le disque a changé ou a été débranché. Choisis-le à nouveau.")
+        }
+        if let obstacle = obstacle(image: image, drive: drive) { throw BurinError(obstacle + ".") }
+        let attributes = try FileManager.default.attributesOfItem(atPath: image.url.path)
+        guard (attributes[.size] as? NSNumber)?.int64Value == image.fileSize else {
+            throw BurinError("L'image a été modifiée depuis sa sélection. Choisis-la à nouveau.")
+        }
+    }
+
     /// Bloquant : à lancer hors du fil principal.
     public func run(image: ImageInfo, drive: Drive, allowVirtual: Bool = false,
                     onProgress: @escaping (Progress) -> Void) throws -> Result {
         let start = Date()
         onProgress(Progress(phase: .preparing, fraction: nil, bytes: 0, bytesPerSecond: 0))
 
-        // Le numéro « disk4 » peut avoir changé de main depuis l'affichage de la liste.
-        guard try Drives.list(allowVirtual: allowVirtual).contains(drive) else {
-            throw BurinError("Le disque a changé ou a été débranché. Choisis-le à nouveau.")
-        }
-        if let obstacle = Self.obstacle(image: image, drive: drive) { throw BurinError(obstacle + ".") }
-        let attributes = try FileManager.default.attributesOfItem(atPath: image.url.path)
-        guard (attributes[.size] as? NSNumber)?.int64Value == image.fileSize else {
-            throw BurinError("L'image a été modifiée depuis sa sélection. Choisis-la à nouveau.")
-        }
-
+        try Self.validate(image: image, drive: drive, allowVirtual: allowVirtual)
         try Drives.unmount(drive)
         let fd = try DeviceOpener.openForWriting(drive)
         var isOpen = true
@@ -173,7 +179,7 @@ public final class Flasher: @unchecked Sendable {
 }
 
 /// Débit moyenné et limitation à environ 10 rapports par seconde.
-private struct Meter {
+struct Meter {
     let phase: Flasher.Phase
     let send: (Flasher.Progress) -> Void
     private let start = Date()
@@ -194,7 +200,7 @@ private struct Meter {
     }
 }
 
-private final class AlignedBuffer {
+final class AlignedBuffer {
     let pointer: UnsafeMutableRawPointer
     init(_ size: Int) { pointer = .allocate(byteCount: size, alignment: 16384) }
     deinit { pointer.deallocate() }
