@@ -1,0 +1,89 @@
+# Versions Windows et Linux de ForgeDisk (dossier « bureau »).
+# Chaque construction passe d'abord les essais d'écriture sur des disques virtuels.
+# La version Mac se construit sur le Mac avec scripts/construire.sh.
+name: Windows et Linux
+
+on:
+  push:
+    branches: [main, bureau]
+    tags: ['v*']
+    paths: ['bureau/**', '.github/workflows/bureau.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bureau-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: bureau
+
+jobs:
+  construire:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dépendances Linux
+        if: runner.os == 'Linux'
+        run: |
+          for i in 1 2 3 4; do
+            sudo apt-get update
+            sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils wimtools genisoimage zstd dosfstools xvfb imagemagick && exit 0
+            echo "Nouvel essai dans 30 s ($i)"; sleep 30
+          done
+          exit 1
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: './bureau -> target' }
+      - run: npm ci
+      - run: node scripts/agent.mjs
+
+      - name: Essais du moteur
+        run: cargo test --release --locked -p forgedisk-moteur
+      - name: Essais sur disque virtuel (Linux)
+        if: runner.os == 'Linux'
+        run: sudo bash essais/linux.sh target/release/forgedisk-agent
+      - name: Essais sur disque virtuel (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./essais/windows.ps1 target/release/forgedisk-agent.exe
+
+      - run: npx tauri build
+
+      - name: Installer et ouvrir (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./target/release/bundle/deb/*.deb
+          pkaction --action-id fr.sebus066.forgedisk.flasher --verbose
+          forgedisk-agent disques
+          xvfb-run -a -s '-screen 0 1000x740x24' bash -c 'forgedisk & sleep 20; import -window root ecran.png; kill -0 $! && kill $!'
+      - name: Installer et ouvrir (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process (Get-Item target/release/bundle/nsis/*.exe) -ArgumentList /S -Wait
+          ./essais/ecran-windows.ps1 "$env:ProgramFiles\ForgeDisk\forgedisk.exe" "$PWD\ecran.png"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ForgeDisk-${{ matrix.os }}
+          if-no-files-found: warn
+          path: |
+            bureau/target/release/bundle/nsis/*.exe
+            bureau/target/release/bundle/deb/*.deb
+            bureau/target/release/bundle/rpm/*.rpm
+            bureau/target/release/bundle/appimage/*.AppImage
+            bureau/ecran.png

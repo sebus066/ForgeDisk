@@ -1,0 +1,37 @@
+[package]
+name = "forgedisk-moteur"
+version = "1.2.0"
+edition = "2021"
+description = "Moteur de ForgeDisk : catalogue, téléchargement, flash et vérification"
+
+[lib]
+name = "moteur"
+
+[[bin]]
+name = "forgedisk-agent"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+sha2 = "0.10"
+md-5 = "0.10"
+digest = { version = "0.10", features = ["alloc"] }
+flate2 = "1"
+bzip2 = "0.6"
+liblzma = { version = "0.4", features = ["static"] }
+zstd = { version = "0.13", default-features = false }
+zip = { version = "4", default-features = false, features = ["deflate"] }
+fs4 = "0.13"
+url = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = [
+  "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Ioctl",
+  "Win32_System_SystemInformation", "Win32_System_Power", "Win32_Security",
+] }

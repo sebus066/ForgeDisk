@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ForgeDisk",
+  "mainBinaryName": "forgedisk",
+  "version": "1.2.0",
+  "identifier": "fr.sebus066.forgedisk",
+  "build": {
+    "frontendDist": "../www",
+    "beforeBuildCommand": "node scripts/agent.mjs",
+    "beforeDevCommand": { "script": "node scripts/agent.mjs", "wait": true }
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "title": "ForgeDisk", "width": 900, "height": 660, "minWidth": 860, "minHeight": 580 }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "deb", "rpm", "appimage"],
+    "category": "Utility",
+    "copyright": "© sebus066",
+    "shortDescription": "Flashe des images système sur clés USB et cartes SD",
+    "longDescription": "ForgeDisk télécharge un système, contrôle son empreinte, le flashe sur une clé USB ou une carte SD, puis relit tout le disque pour vérifier. Les disques internes ne sont jamais proposés.",
+    "externalBin": ["binaries/forgedisk-agent"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "nsis": { "languages": ["French"], "installMode": "perMachine" }
+    },
+    "linux": {
+      "deb": {
+        "depends": ["pkexec | policykit-1", "util-linux (>= 2.37)"],
+        "recommends": ["wimtools", "udisks2"],
+        "section": "utils",
+        "files": { "/usr/share/polkit-1/actions/fr.sebus066.forgedisk.policy": "linux/fr.sebus066.forgedisk.policy" }
+      },
+      "rpm": {
+        "depends": ["polkit", "util-linux"],
+        "recommends": ["wimlib-utils", "udisks2"],
+        "files": { "/usr/share/polkit-1/actions/fr.sebus066.forgedisk.policy": "linux/fr.sebus066.forgedisk.policy" }
+      }
+    }
+  }
+}
