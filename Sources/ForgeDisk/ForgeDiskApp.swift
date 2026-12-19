@@ -1,11 +1,11 @@
 import SwiftUI
 
 @main
-struct BurinApp: App {
+struct ForgeDiskApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        Window("Burin", id: "main") {
+        Window("ForgeDisk", id: "main") {
             ContentView(model: AppModel.shared)
         }
         .windowStyle(.hiddenTitleBar)

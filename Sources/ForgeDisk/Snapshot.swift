@@ -1,12 +1,12 @@
 #if DEBUG
-@testable import BurinCore
+@testable import ForgeDiskCore
 import SwiftUI
 
-/// Contrôle visuel, absent de la version finale : BURIN_SNAPSHOT=dossier enregistre chaque écran en PNG.
+/// Contrôle visuel, absent de la version finale : FORGEDISK_SNAPSHOT=dossier enregistre chaque écran en PNG.
 @MainActor
 enum Snapshot {
     static func runIfRequested() {
-        guard let folder = ProcessInfo.processInfo.environment["BURIN_SNAPSHOT"] else { return }
+        guard let folder = ProcessInfo.processInfo.environment["FORGEDISK_SNAPSHOT"] else { return }
         Task { await run(folder); exit(0) }
     }
 

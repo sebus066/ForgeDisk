@@ -23,16 +23,16 @@ public enum ImageSource {
     /// Identifie le fichier d'après son contenu, pas son extension, et lit le premier secteur.
     public static func inspect(_ url: URL) throws -> ImageInfo {
         let fd = open(url.path, O_RDONLY)
-        guard fd >= 0 else { throw BurinError("Impossible d'ouvrir \(url.lastPathComponent) : \(errnoText())") }
+        guard fd >= 0 else { throw ForgeDiskError("Impossible d'ouvrir \(url.lastPathComponent) : \(errnoText())") }
         defer { close(fd) }
         var st = stat()
-        guard fstat(fd, &st) == 0, st.st_mode & S_IFMT == S_IFREG else { throw BurinError("Ce n'est pas un fichier.") }
+        guard fstat(fd, &st) == 0, st.st_mode & S_IFMT == S_IFREG else { throw ForgeDiskError("Ce n'est pas un fichier.") }
         let size = Int64(st.st_size)
-        guard size > 0 else { throw BurinError("Ce fichier est vide.") }
+        guard size > 0 else { throw ForgeDiskError("Ce fichier est vide.") }
 
         let head = bytes(fd, at: 0, count: 6)
         if bytes(fd, at: max(0, size - 512), count: 4) == Array("koly".utf8) {
-            throw BurinError("Les images .dmg d'Apple ne sont pas prises en charge. Convertis-la d'abord en image brute.")
+            throw ForgeDiskError("Les images .dmg d'Apple ne sont pas prises en charge. Convertis-la d'abord en image brute.")
         }
 
         var kind = ImageInfo.Kind.raw
@@ -64,7 +64,7 @@ public enum ImageSource {
         defer { stream.cancel() }
         var sector = [UInt8](repeating: 0, count: 512)
         let got = try sector.withUnsafeMutableBytes { try stream.read($0.baseAddress!, 512) }
-        guard got > 0 else { throw BurinError("Image vide ou illisible.") }
+        guard got > 0 else { throw ForgeDiskError("Image vide ou illisible.") }
         let hasTable = sector[510] == 0x55 && sector[511] == 0xaa
         var info = ImageInfo(url: url, kind: kind, fileSize: size, exactSize: exact, minimumSize: minimum,
                              zipEntry: entry, hasPartitionTable: hasTable)
@@ -124,9 +124,9 @@ public enum ImageSource {
             let ext = (name as NSString).pathExtension.lowercased()
             return imageExtensions.contains(ext) && !name.hasPrefix("__MACOSX/") ? (name, size) : nil
         }
-        guard let first = images.first else { throw BurinError("Cette archive zip ne contient pas d'image disque.") }
+        guard let first = images.first else { throw ForgeDiskError("Cette archive zip ne contient pas d'image disque.") }
         guard images.count == 1 else {
-            throw BurinError("Cette archive zip contient plusieurs images. Décompresse-la et choisis la bonne.")
+            throw ForgeDiskError("Cette archive zip contient plusieurs images. Décompresse-la et choisis la bonne.")
         }
         return first
     }
@@ -149,7 +149,7 @@ final class ImageStream {
         kind = info.kind
         fileSize = info.fileSize
         fileFD = open(info.url.path, O_RDONLY | O_CLOEXEC)
-        guard fileFD >= 0 else { throw BurinError("Impossible d'ouvrir l'image : \(errnoText())") }
+        guard fileFD >= 0 else { throw ForgeDiskError("Impossible d'ouvrir l'image : \(errnoText())") }
         if info.kind == .raw { readFD = fileFD; return }
 
         let process = Process(), pipe = Pipe()
@@ -164,7 +164,7 @@ final class ImageStream {
         case .zstd:
             guard let tool = Self.zstdTool else {
                 close(fileFD)
-                throw BurinError("Les images .zst demandent l'outil zstd (brew install zstd).")
+                throw ForgeDiskError("Les images .zst demandent l'outil zstd (brew install zstd).")
             }
             process.executableURL = URL(fileURLWithPath: tool)
             process.arguments = ["-dc"]
@@ -196,7 +196,7 @@ final class ImageStream {
     func finish() throws {
         guard let process else { return }
         process.waitUntilExit()
-        guard process.terminationStatus == 0 else { throw BurinError("L'image compressée est abîmée ou incomplète.") }
+        guard process.terminationStatus == 0 else { throw ForgeDiskError("L'image compressée est abîmée ou incomplète.") }
     }
 
     func cancel() {

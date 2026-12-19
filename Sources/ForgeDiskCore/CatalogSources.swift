@@ -1,7 +1,7 @@
 import Foundation
 
 // Les sources au-delà des grandes distributions. Toutes cherchent elles-mêmes la dernière version :
-// rien à changer dans Burin quand un projet publie.
+// rien à changer dans ForgeDisk quand un projet publie.
 extension Catalog {
     // MARK: Catalogue général de distributions, refait chaque jour par le projet Quickemu
 

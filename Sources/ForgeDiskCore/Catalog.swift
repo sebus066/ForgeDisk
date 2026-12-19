@@ -105,7 +105,7 @@ public enum Catalog {
     // MARK: Mise à jour
 
     private struct Stored: Codable { var checked: Date?; var snapshots: [String: Snapshot] }
-    static let storage = URL.applicationSupportDirectory.appending(path: "local.burin/catalogue.json")
+    static let storage = URL.applicationSupportDirectory.appending(path: "local.forgedisk/catalogue.json")
 
     /// Dernière liste connue, affichée tout de suite et sans réseau.
     public static func stored(at file: URL? = nil) -> Listing {
@@ -291,7 +291,7 @@ public enum Catalog {
         var request = URLRequest(url: URL(string: address)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         request.cachePolicy = .reloadRevalidatingCacheData
         let (data, response) = try await URLSession.shared.data(for: request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw BurinError("\(address) ne répond pas.") }
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw ForgeDiskError("\(address) ne répond pas.") }
         return data
     }
 

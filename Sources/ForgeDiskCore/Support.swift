@@ -1,10 +1,10 @@
 import Foundation
 
-public struct BurinError: LocalizedError, Equatable {
+public struct ForgeDiskError: LocalizedError, Equatable {
     public let message: String
     public init(_ message: String) { self.message = message }
     public var errorDescription: String? { message }
-    public static let cancelled = BurinError("Flash annulé.")
+    public static let cancelled = ForgeDiskError("Flash annulé.")
 }
 
 func errnoText(_ code: Int32 = errno) -> String { String(cString: strerror(code)) }
@@ -27,7 +27,7 @@ func runTool(_ path: String, _ arguments: [String]) throws -> Data {
     process.waitUntilExit()
     guard process.terminationStatus == 0 else {
         let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-        throw BurinError("\((path as NSString).lastPathComponent) a échoué : \(text)")
+        throw ForgeDiskError("\((path as NSString).lastPathComponent) a échoué : \(text)")
     }
     return data
 }
@@ -47,7 +47,7 @@ func readFully(_ fd: Int32, _ buffer: UnsafeMutableRawPointer, _ count: Int) thr
         if n == 0 { break }
         if n < 0 {
             if errno == EINTR { continue }
-            throw BurinError("Erreur de lecture : \(errnoText())")
+            throw ForgeDiskError("Erreur de lecture : \(errnoText())")
         }
         done += n
     }
@@ -60,9 +60,9 @@ func writeFully(_ fd: Int32, _ buffer: UnsafeRawPointer, _ count: Int, at offset
         let n = pwrite(fd, buffer + done, count - done, offset + Int64(done))
         if n < 0 {
             if errno == EINTR { continue }
-            throw BurinError("Erreur d'écriture à \(formatBytes(offset + Int64(done))) : \(errnoText())")
+            throw ForgeDiskError("Erreur d'écriture à \(formatBytes(offset + Int64(done))) : \(errnoText())")
         }
-        if n == 0 { throw BurinError("Le disque n'accepte plus de données.") }
+        if n == 0 { throw ForgeDiskError("Le disque n'accepte plus de données.") }
         done += n
     }
 }

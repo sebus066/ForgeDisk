@@ -22,7 +22,7 @@ public final class WindowsMedia: @unchecked Sendable {
     }
 
     public func cancel() { lock.withLock { cancelRequested = true; process?.terminate() } }
-    private func checkCancelled() throws { if lock.withLock({ cancelRequested }) { throw BurinError.cancelled } }
+    private func checkCancelled() throws { if lock.withLock({ cancelRequested }) { throw ForgeDiskError.cancelled } }
 
     struct Entry { let path: String; let size: Int64 }
 
@@ -36,7 +36,7 @@ public final class WindowsMedia: @unchecked Sendable {
         let device = entities.compactMap { $0["dev-entry"] as? String }.min { $0.count < $1.count }
         defer { if let device { _ = try? runTool("/usr/bin/hdiutil", ["detach", "-force", device]) } }
         guard let mount = entities.compactMap({ $0["mount-point"] as? String }).first else {
-            throw BurinError("Le contenu de cette ISO est illisible.")
+            throw ForgeDiskError("Le contenu de cette ISO est illisible.")
         }
         return try body(URL(fileURLWithPath: mount, isDirectory: true))
     }
@@ -52,7 +52,7 @@ public final class WindowsMedia: @unchecked Sendable {
     static func entries(in root: URL) throws -> [Entry] {
         let base = root.resolvingSymlinksInPath().path + "/"
         guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]) else {
-            throw BurinError("Le contenu de cette ISO est illisible.")
+            throw ForgeDiskError("Le contenu de cette ISO est illisible.")
         }
         return try walker.compactMap { item -> Entry? in
             guard let url = item as? URL else { return nil }
@@ -73,7 +73,7 @@ public final class WindowsMedia: @unchecked Sendable {
             // Tout ce qui peut échouer est contrôlé avant d'effacer.
             let files = try check(Self.entries(in: root))
             let total = files.reduce(0) { $0 + $1.size }
-            guard total + 200_000_000 < drive.size else { throw BurinError("Ce disque est trop petit pour cette version de Windows.") }
+            guard total + 200_000_000 < drive.size else { throw ForgeDiskError("Ce disque est trop petit pour cette version de Windows.") }
             try Flasher.validate(image: image, drive: drive, allowVirtual: false)
             try checkCancelled()
 
@@ -102,11 +102,11 @@ public final class WindowsMedia: @unchecked Sendable {
     private func isSplit(_ file: Entry) -> Bool { file.size > limit && file.path.lowercased() == "sources/install.wim" }
 
     private func check(_ files: [Entry]) throws -> [Entry] {
-        guard !files.isEmpty else { throw BurinError("Cette ISO est vide.") }
+        guard !files.isEmpty else { throw ForgeDiskError("Cette ISO est vide.") }
         for file in files where file.size > limit {
-            guard isSplit(file) else { throw BurinError("Le fichier \(file.path) dépasse 4 Go et ne peut pas aller sur une clé FAT32.") }
+            guard isSplit(file) else { throw ForgeDiskError("Le fichier \(file.path) dépasse 4 Go et ne peut pas aller sur une clé FAT32.") }
             guard tool != nil else {
-                throw BurinError("Cette version de Windows contient un fichier de plus de 4 Go. Pour le découper, il faut l'outil gratuit wimlib : "
+                throw ForgeDiskError("Cette version de Windows contient un fichier de plus de 4 Go. Pour le découper, il faut l'outil gratuit wimlib : "
                                  + "tape « brew install wimlib » dans le Terminal, puis réessaie. Rien n'a été effacé.")
             }
         }
@@ -140,8 +140,8 @@ public final class WindowsMedia: @unchecked Sendable {
                     offset += Int64(n)
                     meter.report(done + offset, Double(done + offset) / Double(total))
                 }
-                guard offset == file.size else { throw BurinError("Lecture incomplète de \(file.path) dans l'ISO.") }
-                guard fsync(output) == 0 else { throw BurinError("Le disque n'a pas confirmé l'écriture : \(errnoText())") }
+                guard offset == file.size else { throw ForgeDiskError("Lecture incomplète de \(file.path) dans l'ISO.") }
+                guard fsync(output) == 0 else { throw ForgeDiskError("Le disque n'a pas confirmé l'écriture : \(errnoText())") }
             }
             done += file.size
         }
@@ -159,7 +159,7 @@ public final class WindowsMedia: @unchecked Sendable {
                 $0 + Int64((try? FileManager.default.attributesOfItem(atPath: $1.path)[.size] as? Int) ?? 0)
             })
         }
-        guard !Self.parts(in: folder).isEmpty else { throw BurinError("La découpe de install.wim n'a rien produit.") }
+        guard !Self.parts(in: folder).isEmpty else { throw ForgeDiskError("La découpe de install.wim n'a rien produit.") }
     }
 
     private func runSplitter(_ arguments: [String], _ tick: () -> Void) throws {
@@ -175,7 +175,7 @@ public final class WindowsMedia: @unchecked Sendable {
         process.waitUntilExit()
         lock.withLock { self.process = nil }
         try checkCancelled()
-        guard process.terminationStatus == 0 else { throw BurinError("wimlib a échoué sur install.wim (\(arguments[0])).") }
+        guard process.terminationStatus == 0 else { throw ForgeDiskError("wimlib a échoué sur install.wim (\(arguments[0])).") }
     }
 
     private func verify(_ files: [Entry], from root: URL, in target: URL, _ onProgress: @escaping (Flasher.Progress) -> Void) throws {
@@ -194,7 +194,7 @@ public final class WindowsMedia: @unchecked Sendable {
                 let base = done
                 let actual = try digest(destination) { meter.report(base + $0, Double(base + $0) / Double(total)) }
                 guard expected == actual else {
-                    throw BurinError("La vérification a échoué sur \(file.path). La clé est probablement défectueuse.")
+                    throw ForgeDiskError("La vérification a échoué sur \(file.path). La clé est probablement défectueuse.")
                 }
             }
             done += file.size
@@ -219,7 +219,7 @@ public final class WindowsMedia: @unchecked Sendable {
 
     private static func openFile(_ path: String, _ flags: Int32) throws -> Int32 {
         let fd = open(path, flags | O_CLOEXEC, 0o644)
-        guard fd >= 0 else { throw BurinError("\((path as NSString).lastPathComponent) : \(errnoText())") }
+        guard fd >= 0 else { throw ForgeDiskError("\((path as NSString).lastPathComponent) : \(errnoText())") }
         return fd
     }
 }

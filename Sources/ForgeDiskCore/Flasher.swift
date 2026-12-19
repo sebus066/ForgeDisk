@@ -37,7 +37,7 @@ public final class Flasher: @unchecked Sendable {
 
     public func cancel() { lock.withLock { cancelRequested = true } }
     private func checkCancelled() throws {
-        if lock.withLock({ cancelRequested }) { throw BurinError.cancelled }
+        if lock.withLock({ cancelRequested }) { throw ForgeDiskError.cancelled }
     }
 
     /// Raison pour laquelle cette image ne peut pas aller sur ce disque, ou nil.
@@ -47,12 +47,12 @@ public final class Flasher: @unchecked Sendable {
     static func validate(image: ImageInfo, drive: Drive, allowVirtual: Bool) throws {
         // Le numéro « disk4 » peut avoir changé de main depuis l'affichage de la liste.
         guard try Drives.list(allowVirtual: allowVirtual).contains(drive) else {
-            throw BurinError("Le disque a changé ou a été débranché. Choisis-le à nouveau.")
+            throw ForgeDiskError("Le disque a changé ou a été débranché. Choisis-le à nouveau.")
         }
-        if let obstacle = obstacle(image: image, drive: drive) { throw BurinError(obstacle + ".") }
+        if let obstacle = obstacle(image: image, drive: drive) { throw ForgeDiskError(obstacle + ".") }
         let attributes = try FileManager.default.attributesOfItem(atPath: image.url.path)
         guard (attributes[.size] as? NSNumber)?.int64Value == image.fileSize else {
-            throw BurinError("L'image a été modifiée depuis sa sélection. Choisis-la à nouveau.")
+            throw ForgeDiskError("L'image a été modifiée depuis sa sélection. Choisis-la à nouveau.")
         }
     }
 
@@ -70,9 +70,9 @@ public final class Flasher: @unchecked Sendable {
 
         var blockSize: UInt32 = 0, blockCount: UInt64 = 0
         guard cdisk_geometry(fd, &blockSize, &blockCount) == 0, blockSize > 0,
-              Self.chunkSize % Int(blockSize) == 0 else { throw BurinError("Taille du disque illisible.") }
+              Self.chunkSize % Int(blockSize) == 0 else { throw ForgeDiskError("Taille du disque illisible.") }
         let capacity = Int64(blockCount) * Int64(blockSize)
-        guard capacity == drive.size else { throw BurinError("Le disque ouvert n'est pas celui choisi.") }
+        guard capacity == drive.size else { throw ForgeDiskError("Le disque ouvert n'est pas celui choisi.") }
         _ = fcntl(fd, F_NOCACHE, 1)
         // L'autorisation peut rester affichée longtemps, et macOS remonter le disque entre-temps.
         try Drives.unmount(drive)
@@ -123,7 +123,7 @@ public final class Flasher: @unchecked Sendable {
             let length = (count + blockSize - 1) / blockSize * blockSize
             if length > count { memset(buffer + count, 0, length - count) }
             guard offset + Int64(length) <= capacity else {
-                throw BurinError("L'image décompressée est plus grande que le disque.")
+                throw ForgeDiskError("L'image décompressée est plus grande que le disque.")
             }
             hash.update(bufferPointer: UnsafeRawBufferPointer(start: buffer, count: length))
             if offset == 0 {
@@ -139,12 +139,12 @@ public final class Flasher: @unchecked Sendable {
             let fraction = image.exactSize.map { Double(offset) / Double($0) } ?? stream.consumedFraction
             meter.report(offset, fraction)
         }
-        guard offset > 0 else { throw BurinError("Image vide.") }
+        guard offset > 0 else { throw ForgeDiskError("Image vide.") }
         onProgress(Progress(phase: .finishing, fraction: nil, bytes: offset, bytesPerSecond: 0))
         try writeFully(fd, first.pointer, firstLength, at: 0)
         let status = cdisk_sync(fd)
         guard status == 0 || status == ENOTTY || status == ENOTSUP else {
-            throw BurinError("Le disque n'a pas confirmé l'écriture : \(errnoText(status))")
+            throw ForgeDiskError("Le disque n'a pas confirmé l'écriture : \(errnoText(status))")
         }
         return (offset, hash.finalize())
     }
@@ -163,7 +163,7 @@ public final class Flasher: @unchecked Sendable {
                 let n = pread(fd, buffer.pointer + done, count - done, offset + Int64(done))
                 if n < 0, errno == EINTR { continue }
                 guard n > 0 else {
-                    throw BurinError("Relecture impossible à \(formatBytes(offset)) : \(n == 0 ? "fin du disque" : errnoText())")
+                    throw ForgeDiskError("Relecture impossible à \(formatBytes(offset)) : \(n == 0 ? "fin du disque" : errnoText())")
                 }
                 done += n
             }
@@ -172,7 +172,7 @@ public final class Flasher: @unchecked Sendable {
             meter.report(offset, Double(offset) / Double(length))
         }
         guard hash.finalize() == expected else {
-            throw BurinError("La vérification a échoué : le contenu relu ne correspond pas à l'image. "
+            throw ForgeDiskError("La vérification a échoué : le contenu relu ne correspond pas à l'image. "
                              + "La carte ou la clé est probablement défectueuse, ou sa capacité est fausse.")
         }
     }

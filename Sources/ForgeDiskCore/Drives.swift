@@ -20,7 +20,7 @@ public enum Drives {
     public static func list(allowVirtual: Bool = false) throws -> [Drive] {
         let system = try physicalDisks(containing: "/")
         // Sans disque système identifié, on ne peut rien garantir : on refuse.
-        guard !system.isEmpty else { throw BurinError("Disque système introuvable.") }
+        guard !system.isEmpty else { throw ForgeDiskError("Disque système introuvable.") }
         let table = try plist(["list", "-plist"])
         let entries = table["AllDisksAndPartitions"] as? [[String: Any]] ?? []
 
@@ -57,7 +57,7 @@ public enum Drives {
     /// Disques physiques sur lesquels se trouve un fichier (traverse les conteneurs APFS).
     public static func physicalDisks(containing path: String) throws -> Set<String> {
         var fs = statfs()
-        guard statfs(path, &fs) == 0 else { throw BurinError("\(path) : \(errnoText())") }
+        guard statfs(path, &fs) == 0 else { throw ForgeDiskError("\(path) : \(errnoText())") }
         let device = withUnsafeBytes(of: &fs.f_mntfromname) {
             String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self)
         }
@@ -81,7 +81,7 @@ public enum Drives {
             }
             Thread.sleep(forTimeInterval: 0.5)
         }
-        throw BurinError("La clé a été effacée mais macOS ne l'a pas montée. Débranche-la, rebranche-la et réessaie.")
+        throw ForgeDiskError("La clé a été effacée mais macOS ne l'a pas montée. Débranche-la, rebranche-la et réessaie.")
     }
 
     static func eject(_ drive: Drive) throws {
@@ -105,7 +105,7 @@ public enum Drives {
     private static func plist(_ arguments: [String]) throws -> [String: Any] {
         let data = try runTool("/usr/sbin/diskutil", arguments)
         guard let result = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
-            throw BurinError("Réponse de diskutil illisible.")
+            throw ForgeDiskError("Réponse de diskutil illisible.")
         }
         return result
     }

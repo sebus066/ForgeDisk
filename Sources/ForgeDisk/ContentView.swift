@@ -1,4 +1,4 @@
-import BurinCore
+import ForgeDiskCore
 import SwiftUI
 
 struct ContentView: View {
@@ -182,7 +182,7 @@ private struct SourceTabs: View {
     }
 }
 
-/// Microsoft ne publie pas d'adresse fixe pour ses ISO : on ouvre sa page, puis Burin prépare la clé.
+/// Microsoft ne publie pas d'adresse fixe pour ses ISO : on ouvre sa page, puis ForgeDisk prépare la clé.
 private struct WindowsPane: View {
     @ObservedObject var model: AppModel
     @Environment(\.openURL) private var openURL
@@ -218,11 +218,11 @@ private struct WindowsPane: View {
                     .accessibilityHint("Ouvre la page de Microsoft dans le navigateur")
                 }
             }
-            Text("2. Donne-la à Burin").font(.headline).padding(.top, 6)
+            Text("2. Donne-la à ForgeDisk").font(.headline).padding(.top, 6)
             HStack(spacing: 12) {
                 Button("Choisir l'ISO…", action: model.chooseImage).controlSize(.large).disabled(model.isLoadingImage)
                 if model.isLoadingImage { ProgressView().controlSize(.small) }
-                Text("Burin prépare une clé qui démarre, pour PC en UEFI.").foregroundStyle(.secondary)
+                Text("ForgeDisk prépare une clé qui démarre, pour PC en UEFI.").foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             if WindowsMedia.splitter == nil {
@@ -310,7 +310,7 @@ private struct LinkPane: View {
         } else if model.linkResults.isEmpty {
             VStack(spacing: 8) {
                 Text("Colle le lien direct d'une image, ou l'adresse d'un dépôt GitHub.")
-                Text("Pour un dépôt, Burin liste les images de ses dernières versions publiées.")
+                Text("Pour un dépôt, ForgeDisk liste les images de ses dernières versions publiées.")
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(.secondary)

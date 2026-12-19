@@ -9,7 +9,7 @@ public enum DeviceOpener {
         let direct = open(drive.rawPath, O_RDWR | O_CLOEXEC)
         if direct >= 0 { return direct }
         guard errno == EACCES || errno == EPERM else {
-            throw BurinError("Impossible d'ouvrir \(drive.id) : \(errnoText())")
+            throw ForgeDiskError("Impossible d'ouvrir \(drive.id) : \(errnoText())")
         }
         return try authorize(right: "sys.openfile.readwrite.\(drive.rawPath)") { token in
             try receive(from: "/usr/libexec/authopen",
@@ -20,7 +20,7 @@ public enum DeviceOpener {
     private static func authorize<T>(right: String, _ body: (Data) throws -> T) throws -> T {
         var reference: AuthorizationRef?
         guard AuthorizationCreate(nil, nil, [], &reference) == errAuthorizationSuccess, let reference else {
-            throw BurinError("Le service d'autorisation de macOS ne répond pas.")
+            throw ForgeDiskError("Le service d'autorisation de macOS ne répond pas.")
         }
         defer { AuthorizationFree(reference, [.destroyRights]) }
         let status = right.withCString { name in
@@ -31,13 +31,13 @@ public enum DeviceOpener {
                                                [.interactionAllowed, .extendRights, .preAuthorize], nil)
             }
         }
-        if status == errAuthorizationCanceled { throw BurinError.cancelled }
+        if status == errAuthorizationCanceled { throw ForgeDiskError.cancelled }
         guard status == errAuthorizationSuccess else {
-            throw BurinError("Autorisation refusée par macOS (code \(status)).")
+            throw ForgeDiskError("Autorisation refusée par macOS (code \(status)).")
         }
         var external = AuthorizationExternalForm()
         guard AuthorizationMakeExternalForm(reference, &external) == errAuthorizationSuccess else {
-            throw BurinError("Impossible de transmettre l'autorisation.")
+            throw ForgeDiskError("Impossible de transmettre l'autorisation.")
         }
         return try body(withUnsafeBytes(of: &external) { Data($0) })
     }
@@ -45,7 +45,7 @@ public enum DeviceOpener {
     /// Lance un outil qui renvoie un descripteur ouvert sur sa sortie standard.
     public static func receive(from tool: String, _ arguments: [String], input: Data) throws -> Int32 {
         var sockets: [Int32] = [0, 0]
-        guard socketpair(AF_UNIX, SOCK_STREAM, 0, &sockets) == 0 else { throw BurinError(errnoText()) }
+        guard socketpair(AF_UNIX, SOCK_STREAM, 0, &sockets) == 0 else { throw ForgeDiskError(errnoText()) }
         defer { close(sockets[0]) }
         _ = fcntl(sockets[0], F_SETFD, FD_CLOEXEC)
         let child = FileHandle(fileDescriptor: sockets[1], closeOnDealloc: true)
@@ -61,7 +61,7 @@ public enum DeviceOpener {
         try? stdin.fileHandleForWriting.close()
         let fd = cdisk_receive_fd(sockets[0])
         process.waitUntilExit()
-        guard fd >= 0 else { throw BurinError("macOS a refusé l'accès au disque.") }
+        guard fd >= 0 else { throw ForgeDiskError("macOS a refusé l'accès au disque.") }
         _ = fcntl(fd, F_SETFD, FD_CLOEXEC)
         return fd
     }

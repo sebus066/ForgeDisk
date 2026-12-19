@@ -3,7 +3,7 @@
 set -u   # pas de pipefail : plusieurs essais attendent un échec de l'outil
 cd "$(dirname "$0")/.."
 swift build || exit 1
-cli=$PWD/.build/debug/burin-cli
+cli=$PWD/.build/debug/forgedisk-cli
 t=$(mktemp -d)
 trap 'kill $serveur 2>/dev/null; rm -rf "$t"' EXIT
 cd "$t"

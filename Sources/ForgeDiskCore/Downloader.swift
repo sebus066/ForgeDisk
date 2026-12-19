@@ -3,7 +3,7 @@ import Foundation
 
 /// Télécharge une image du catalogue, reprend un téléchargement interrompu et contrôle l'empreinte.
 public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    public static let defaultFolder = URL.cachesDirectory.appending(path: "local.burin/images")
+    public static let defaultFolder = URL.cachesDirectory.appending(path: "local.forgedisk/images")
 
     private let system: SystemImage
     private let folder: URL
@@ -74,9 +74,9 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         defer { try? file?.close() }
         try checkSpace()
         if received == 0 || received != system.downloadSize { try transfer() }
-        if isCancelled { throw BurinError.cancelled }   // le fichier partiel reste, pour reprendre plus tard
+        if isCancelled { throw ForgeDiskError.cancelled }   // le fichier partiel reste, pour reprendre plus tard
         if let failure { throw explain(failure) }
-        if let expected, received != expected { throw BurinError("Le téléchargement s'est interrompu. \(retryHint)") }
+        if let expected, received != expected { throw ForgeDiskError("Le téléchargement s'est interrompu. \(retryHint)") }
         try file?.synchronize()
 
         onProgress(.init(phase: .checking, fraction: nil, bytes: received, bytesPerSecond: 0))
@@ -88,7 +88,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         }
         guard actual == checksum.value else {
             try? FileManager.default.removeItem(at: part)
-            throw BurinError("Le fichier téléchargé ne correspond pas à l'empreinte officielle. Il a été supprimé, rien n'a été flashé.")
+            throw ForgeDiskError("Le fichier téléchargé ne correspond pas à l'empreinte officielle. Il a été supprimé, rien n'a été flashé.")
         }
         try FileManager.default.moveItem(at: part, to: target)
         return target
@@ -113,7 +113,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         }
         task.resume()
         done.wait()
-        guard let sha = box.value else { throw BurinError("L'empreinte officielle de cette image est introuvable. Réessaie plus tard.") }
+        guard let sha = box.value else { throw ForgeDiskError("L'empreinte officielle de cette image est introuvable. Réessaie plus tard.") }
         return sha
     }
     private final class Box: @unchecked Sendable { var value: String? }
@@ -121,7 +121,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
     private func openPart(_ part: URL) throws {
         if !FileManager.default.fileExists(atPath: part.path) {
             guard FileManager.default.createFile(atPath: part.path, contents: nil) else {
-                throw BurinError("Impossible d'écrire dans le dossier de téléchargement.")
+                throw ForgeDiskError("Impossible d'écrire dans le dossier de téléchargement.")
             }
         }
         let handle = try FileHandle(forUpdating: part)
@@ -129,7 +129,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         hasher = newHasher()
         // L'empreinte couvre tout le fichier : on relit ce qui est déjà là.
         while let data = try autoreleasepool(invoking: { try handle.read(upToCount: 4 << 20) }), !data.isEmpty {
-            if isCancelled { throw BurinError.cancelled }
+            if isCancelled { throw ForgeDiskError.cancelled }
             hasher.update(data: data)
             received += Int64(data.count)
         }
@@ -148,7 +148,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
             .volumeAvailableCapacityForImportantUsage
         let needed = size - received + 1_000_000_000   // on laisse toujours 1 Go au Mac
         if let free, free < needed {
-            throw BurinError("Pas assez de place sur le Mac : il faut \(formatBytes(needed)), il reste \(formatBytes(free)).")
+            throw ForgeDiskError("Pas assez de place sur le Mac : il faut \(formatBytes(needed)), il reste \(formatBytes(free)).")
         }
     }
 
@@ -166,7 +166,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         start = Date()
         let task = session.dataTask(with: request)
         let alreadyCancelled = lock.withLock { self.session = session; return cancelRequested }
-        if alreadyCancelled { session.invalidateAndCancel(); throw BurinError.cancelled }
+        if alreadyCancelled { session.invalidateAndCancel(); throw ForgeDiskError.cancelled }
         task.resume()
         finished.wait()
         session.finishTasksAndInvalidate()
@@ -180,9 +180,9 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         guard let error = error as? URLError else { return error }
         switch error.code {
         case .appTransportSecurityRequiresSecureConnection:
-            return BurinError("Ce serveur n'offre pas de connexion sécurisée.")
-        case .notConnectedToInternet: return BurinError("Pas de connexion à Internet.")
-        default: return BurinError("Téléchargement interrompu : \(error.localizedDescription) \(retryHint)")
+            return ForgeDiskError("Ce serveur n'offre pas de connexion sécurisée.")
+        case .notConnectedToInternet: return ForgeDiskError("Pas de connexion à Internet.")
+        default: return ForgeDiskError("Téléchargement interrompu : \(error.localizedDescription) \(retryHint)")
         }
     }
 
@@ -195,7 +195,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
         defer { buffer.deallocate() }
         var hash = newHasher(), total: Int64 = 0
         while true {
-            if isCancelled { throw BurinError.cancelled }
+            if isCancelled { throw ForgeDiskError.cancelled }
             let n = try stream.read(buffer, size)
             if n == 0 { break }
             hash.update(bufferPointer: UnsafeRawBufferPointer(start: buffer, count: n))
@@ -229,8 +229,8 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
             case 206: break
             case 416:   // le morceau gardé ne correspond plus au fichier du serveur
                 try restart()
-                throw BurinError("Le fichier a changé sur le serveur. Relance le téléchargement.")
-            default: throw BurinError("Le serveur a répondu par une erreur (\(status)).")
+                throw ForgeDiskError("Le fichier a changé sur le serveur. Relance le téléchargement.")
+            default: throw ForgeDiskError("Le serveur a répondu par une erreur (\(status)).")
             }
             let length = response.expectedContentLength
             expected = length > 0 ? received + length : system.downloadSize
@@ -244,7 +244,7 @@ public final class Downloader: NSObject, URLSessionDataDelegate, @unchecked Send
     public func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         guard failure == nil else { return }
         do { try file?.write(contentsOf: data) } catch {
-            failure = BurinError("Écriture impossible sur le Mac : \(error.localizedDescription)")
+            failure = ForgeDiskError("Écriture impossible sur le Mac : \(error.localizedDescription)")
             dataTask.cancel()
             return
         }

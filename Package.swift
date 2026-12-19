@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Burin",
+    name: "ForgeDisk",
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "CDisk"),
-        .target(name: "BurinCore", dependencies: ["CDisk"]),
-        .executableTarget(name: "Burin", dependencies: ["BurinCore"]),
-        .executableTarget(name: "burin-cli", dependencies: ["BurinCore"]),
+        .target(name: "ForgeDiskCore", dependencies: ["CDisk"]),
+        .executableTarget(name: "ForgeDisk", dependencies: ["ForgeDiskCore"]),
+        .executableTarget(name: "forgedisk-cli", dependencies: ["ForgeDiskCore"]),
     ]
 )

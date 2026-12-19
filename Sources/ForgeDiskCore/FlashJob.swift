@@ -52,11 +52,11 @@ public final class FlashJob: @unchecked Sendable {
         case .file(let info): image = info
         case .system(let system):
             if system.url.pathExtension.lowercased() == "zst", ImageStream.zstdTool == nil {
-                throw BurinError("Les images .zst demandent l'outil zstd (brew install zstd).")
+                throw ForgeDiskError("Les images .zst demandent l'outil zstd (brew install zstd).")
             }
             let downloader = Downloader(system, onProgress: onProgress)
             let cancelled = lock.withLock { self.downloader = downloader; return cancelRequested }
-            if cancelled { throw BurinError.cancelled }
+            if cancelled { throw ForgeDiskError.cancelled }
             image = try ImageSource.inspect(downloader.run())
         }
         if image.isWindows { return try windows.run(image: image, drive: drive, onProgress: onProgress) }

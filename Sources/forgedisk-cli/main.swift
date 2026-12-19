@@ -1,4 +1,4 @@
-import BurinCore
+import ForgeDiskCore
 import Foundation
 
 // Outil en ligne de commande, surtout utile pour tester le moteur sur des disques virtuels.
@@ -46,7 +46,7 @@ do {
         }
         print("ok octets=\(result.bytes) sha256=\(result.sha256) ejecte=\(result.ejected)")
     case "catalogue":
-        let file = URL(fileURLWithPath: arguments.count > 1 ? arguments[1] : NSTemporaryDirectory() + "burin-catalogue.json")
+        let file = URL(fileURLWithPath: arguments.count > 1 ? arguments[1] : NSTemporaryDirectory() + "forgedisk-catalogue.json")
         let listing = await Catalog.refresh(Catalog.stored(at: file), file: file)
         for s in listing.systems {
             print([s.family.rawValue, s.name, s.downloadSize.map(formatBytes) ?? "?", s.checksum == .none ? "SANS" : "\(s.checksum.value.count)", s.url.absoluteString].joined(separator: "\t"))
@@ -77,6 +77,6 @@ do {
         let fd = try DeviceOpener.receive(from: arguments[1], Array(arguments.dropFirst(2)), input: Data(count: 32))
         print(String(decoding: FileHandle(fileDescriptor: fd).readDataToEndOfFile(), as: UTF8.self))
     default:
-        fail("Usage : burin-cli disques | info IMAGE | flasher IMAGE diskN --oui   [--virtuel]")
+        fail("Usage : forgedisk-cli disques | info IMAGE | flasher IMAGE diskN --oui   [--virtuel]")
     }
 } catch { fail("Erreur : \(error.localizedDescription)") }

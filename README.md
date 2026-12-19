@@ -1,4 +1,4 @@
-# Burin
+# ForgeDisk
 
 Flashe une image système sur une clé USB ou une carte SD, puis relit tout pour vérifier.
 App macOS native (Swift), sans télémétrie, pour un usage personnel. Elle ne contacte que les sites des systèmes
@@ -10,7 +10,7 @@ proposés, pour lire les catalogues, les icônes et les images.
 ./scripts/construire.sh
 ```
 
-L'app est dans `build/Burin.app`. Les outils en ligne de commande d'Apple suffisent, Xcode n'est pas nécessaire.
+L'app est dans `build/ForgeDisk.app`. Les outils en ligne de commande d'Apple suffisent, Xcode n'est pas nécessaire.
 
 ## Sources
 
@@ -25,11 +25,11 @@ L'app est dans `build/Burin.app`. Les outils en ligne de commande d'Apple suffis
 - **Fichier** du Mac.
 
 Un téléchargement interrompu reprend où il en était. L'empreinte officielle est contrôlée avant d'effacer
-le disque. Un lien sans empreinte publiée est signalé. Les images restent dans `~/Library/Caches/local.burin`,
+le disque. Un lien sans empreinte publiée est signalé. Les images restent dans `~/Library/Caches/local.forgedisk`,
 et l'app propose de les supprimer.
 
 La liste se met à jour seule : au lancement, chaque heure, au retour dans l'app et au retour du réseau. La dernière
-version connue est gardée dans `~/Library/Application Support/local.burin` et s'affiche même sans Internet.
+version connue est gardée dans `~/Library/Application Support/local.forgedisk` et s'affiche même sans Internet.
 pfSense n'y est pas : je n'ai pas trouvé d'adresse de téléchargement publique qui réponde.
 
 ## Windows
@@ -53,9 +53,9 @@ Les `.dmg` d'Apple ne sont pas pris en charge.
 
 ## Code
 
-- `Sources/BurinCore` : moteur (disques, lecture des images, flash, vérification)
-- `Sources/Burin` : interface SwiftUI
-- `Sources/burin-cli` : moteur en ligne de commande, pour les essais
+- `Sources/ForgeDiskCore` : moteur (disques, lecture des images, flash, vérification)
+- `Sources/ForgeDisk` : interface SwiftUI
+- `Sources/forgedisk-cli` : moteur en ligne de commande, pour les essais
 - `scripts/tester.sh` : essais sur des disques virtuels
 - `scripts/tester-telechargement.sh` : essais du téléchargement, du catalogue et des clés Windows
 

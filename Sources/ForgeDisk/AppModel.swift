@@ -1,4 +1,4 @@
-import BurinCore
+import ForgeDiskCore
 import DiskArbitration
 import Network
 import SwiftUI
@@ -166,7 +166,7 @@ final class AppModel: ObservableObject {
     func choose(_ system: SystemImage) {
         choice = .system(system)
         notice = system.checksum == .none
-            ? "Cette image n'a pas d'empreinte publiée : Burin ne pourra pas contrôler que le téléchargement est intact." : nil
+            ? "Cette image n'a pas d'empreinte publiée : ForgeDisk ne pourra pas contrôler que le téléchargement est intact." : nil
         step = .drive
         refreshDrives()
         guard system.downloadSize == nil else { return }
@@ -265,7 +265,7 @@ final class AppModel: ObservableObject {
             selectedID = nil
             switch outcome {
             case .success(let result): stage = .done(result); NSSound(named: "Glass")?.play()
-            case .failure(let error as BurinError) where error == .cancelled: stage = .setup; workingDriveName = nil
+            case .failure(let error as ForgeDiskError) where error == .cancelled: stage = .setup; workingDriveName = nil
             case .failure(let error): stage = .failed(error.localizedDescription); NSSound(named: "Basso")?.play()
             }
             if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }

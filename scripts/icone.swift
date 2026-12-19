@@ -1,4 +1,4 @@
-// Dessine l'icône : une pointe de burin qui trace un sillon dans une plaque de cuivre.
+// Dessine l'icône : une enclume et une étincelle sur une plaque de cuivre.
 import AppKit
 let folder = CommandLine.arguments[1]
 func draw(_ px: Int) -> NSBitmapImageRep {
@@ -11,19 +11,28 @@ func draw(_ px: Int) -> NSBitmapImageRep {
     NSGradient(starting: NSColor(red: 0.93, green: 0.60, blue: 0.40, alpha: 1),
                ending: NSColor(red: 0.60, green: 0.26, blue: 0.12, alpha: 1))!.draw(in: plate, angle: -70)
     plate.addClip()
-    let groove = NSBezierPath()
-    groove.move(to: NSPoint(x: 100, y: 300))
-    groove.curve(to: NSPoint(x: 470, y: 400), controlPoint1: NSPoint(x: 250, y: 190), controlPoint2: NSPoint(x: 380, y: 250))
-    groove.lineWidth = 46; groove.lineCapStyle = .round
-    NSColor(red: 0.30, green: 0.11, blue: 0.05, alpha: 1).setStroke(); groove.stroke()
     func shape(_ points: [(CGFloat, CGFloat)], _ color: NSColor) {
         let p = NSBezierPath(); p.move(to: NSPoint(x: points[0].0, y: points[0].1))
         points.dropFirst().forEach { p.line(to: NSPoint(x: $0.0, y: $0.1)) }
         p.close(); color.setFill(); p.fill()
     }
-    shape([(470, 400), (530, 560), (770, 800), (830, 740)], NSColor(white: 0.97, alpha: 1))
-    shape([(470, 400), (630, 460), (870, 700), (830, 740)], NSColor(white: 0.74, alpha: 1))
-    shape([(730, 760), (830, 660), (1000, 830), (900, 930)], NSColor(red: 0.16, green: 0.15, blue: 0.17, alpha: 1))
+    // Enclume : table et corne, puis taille et pied.
+    let anvil = NSBezierPath()
+    anvil.move(to: NSPoint(x: 400, y: 545)); anvil.line(to: NSPoint(x: 800, y: 545)); anvil.line(to: NSPoint(x: 800, y: 455))
+    anvil.curve(to: NSPoint(x: 620, y: 330), controlPoint1: NSPoint(x: 690, y: 445), controlPoint2: NSPoint(x: 625, y: 410))
+    anvil.curve(to: NSPoint(x: 740, y: 225), controlPoint1: NSPoint(x: 625, y: 270), controlPoint2: NSPoint(x: 680, y: 240))
+    anvil.line(to: NSPoint(x: 740, y: 190)); anvil.line(to: NSPoint(x: 350, y: 190)); anvil.line(to: NSPoint(x: 350, y: 225))
+    anvil.curve(to: NSPoint(x: 470, y: 330), controlPoint1: NSPoint(x: 410, y: 240), controlPoint2: NSPoint(x: 465, y: 270))
+    anvil.curve(to: NSPoint(x: 205, y: 520), controlPoint1: NSPoint(x: 460, y: 430), controlPoint2: NSPoint(x: 330, y: 430))
+    anvil.line(to: NSPoint(x: 400, y: 520)); anvil.close()
+    NSColor(red: 0.20, green: 0.08, blue: 0.04, alpha: 1).setFill(); anvil.fill()
+    // Étincelle à quatre branches, posée sur la table.
+    func spark(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) {
+        let k = r * 0.2
+        shape([(x, y + r), (x + k, y + k), (x + r, y), (x + k, y - k), (x, y - r), (x - k, y - k), (x - r, y), (x - k, y + k)],
+              NSColor(red: 1, green: 0.94, blue: 0.85, alpha: 1))
+    }
+    spark(590, 720, 150); spark(400, 690, 62); spark(770, 660, 50)
     NSGraphicsContext.restoreGraphicsState()
     return rep
 }

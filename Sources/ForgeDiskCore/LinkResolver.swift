@@ -11,9 +11,9 @@ public enum LinkResolver {
         }
         let address = text.contains("://") ? text : "https://" + text
         guard let url = URL(string: address), let host = url.host(), host.contains(".") else {
-            throw BurinError("Cette adresse n'est pas valide.")
+            throw ForgeDiskError("Cette adresse n'est pas valide.")
         }
-        guard url.scheme == "https" else { throw BurinError("L'adresse doit commencer par https://") }
+        guard url.scheme == "https" else { throw ForgeDiskError("L'adresse doit commencer par https://") }
 
         let path = url.pathComponents.filter { $0 != "/" }
         if host == "github.com" || host == "www.github.com", path.count >= 2 {
@@ -59,9 +59,9 @@ public enum LinkResolver {
         let (data, response) = try await load(request)
         switch response.statusCode {
         case 200: break
-        case 404: throw BurinError("Dépôt introuvable. Les dépôts privés ne sont pas pris en charge.")
-        case 403, 429: throw BurinError("GitHub limite les demandes pour le moment. Réessaie dans une heure.")
-        default: throw BurinError("GitHub a répondu par une erreur (\(response.statusCode)).")
+        case 404: throw ForgeDiskError("Dépôt introuvable. Les dépôts privés ne sont pas pris en charge.")
+        case 403, 429: throw ForgeDiskError("GitHub limite les demandes pour le moment. Réessaie dans une heure.")
+        default: throw ForgeDiskError("GitHub a répondu par une erreur (\(response.statusCode)).")
         }
         return try images(in: data, isSingle: tag != nil, project: project)
     }
@@ -78,7 +78,7 @@ public enum LinkResolver {
                                    checksum: digest.map { .download($0) } ?? .none)
             }
         }
-        guard !found.isEmpty else { throw BurinError("Ce dépôt ne publie pas d'image disque dans ses « releases ».") }
+        guard !found.isEmpty else { throw ForgeDiskError("Ce dépôt ne publie pas d'image disque dans ses « releases ».") }
         return found
     }
 
@@ -104,11 +104,11 @@ public enum LinkResolver {
         let accepted = (200..<300).contains(response.statusCode)
         // Certains serveurs refusent HEAD : on laissera le téléchargement trancher.
         guard accepted || [403, 405, 501].contains(response.statusCode) else {
-            throw BurinError(response.statusCode == 404 ? "Aucun fichier à cette adresse."
+            throw ForgeDiskError(response.statusCode == 404 ? "Aucun fichier à cette adresse."
                              : "Le serveur a répondu par une erreur (\(response.statusCode)).")
         }
         if accepted, response.mimeType == "text/html" {
-            throw BurinError("Cette adresse mène à une page web, pas à une image. Copie le lien du fichier lui-même.")
+            throw ForgeDiskError("Cette adresse mène à une page web, pas à une image. Copie le lien du fichier lui-même.")
         }
         let size = accepted && response.expectedContentLength > 0 ? response.expectedContentLength : nil
         let name = url.lastPathComponent
@@ -154,10 +154,10 @@ public enum LinkResolver {
     private static func load(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            guard let response = response as? HTTPURLResponse else { throw BurinError("Réponse illisible.") }
+            guard let response = response as? HTTPURLResponse else { throw ForgeDiskError("Réponse illisible.") }
             return (data, response)
         } catch let error as URLError {
-            throw BurinError(error.code == .notConnectedToInternet ? "Pas de connexion à Internet."
+            throw ForgeDiskError(error.code == .notConnectedToInternet ? "Pas de connexion à Internet."
                              : "Ce serveur ne répond pas : \(error.localizedDescription)")
         }
     }

@@ -1,4 +1,4 @@
-import BurinCore
+import ForgeDiskCore
 import SwiftUI
 
 /// La plaque de cuivre, à gauche : résume le choix, dont le motif se trace pendant le travail.
@@ -51,7 +51,7 @@ struct PlateView: View {
         case .failed: Image(systemName: "xmark").font(.system(size: 50, weight: .medium))
         case .setup:
             if let choice = model.choice { SystemLogo(system: choice.logo, size: 76) }
-            else { Text("Burin").font(.system(size: 34, weight: .medium, design: .serif)) }
+            else { Text("ForgeDisk").font(.system(size: 26, weight: .medium, design: .serif)) }
         }
     }
 
