@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Notice de ForgeDisk 1.2</title><meta name="author" content="sebus066">
+<style>
+@page{size:210mm 297mm;margin:0}
+:root{--cuivre:#a3481f;--encre:#3a1406;--texte:#262120;--gris:#655e5a;--filet:#e0d8d2;--fond:#f7f3ef}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10.4pt/1.5 "Helvetica Neue",Arial,sans-serif;color:var(--texte);background:#fff}
+section{width:210mm;height:297mm;padding:24mm 22mm 25mm;position:relative;overflow:hidden;break-after:page}
+section:last-of-type{break-after:auto}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h2{font-size:25pt;line-height:1.15;letter-spacing:-.3pt;color:var(--encre);margin-bottom:3.5mm}
+h3{font-size:12.5pt;line-height:1.3;margin:7mm 0 2mm;color:var(--cuivre)}
+p+p{margin-top:2.2mm}
+.chapo{font-size:12pt;line-height:1.5;color:var(--gris);margin-bottom:6mm;max-width:150mm}
+a{color:var(--cuivre);text-decoration:none}
+b{font-weight:600}
+code{font:9.2pt Menlo,monospace;background:var(--fond);padding:.4mm 1.3mm;border-radius:1mm}
+pre{font:9.2pt/1.6 Menlo,monospace;background:var(--encre);color:#ffe9d6;padding:3mm 4.5mm;border-radius:2mm;margin:2mm 0}
+ol,ul{padding-left:5.5mm}li{margin:1.3mm 0;padding-left:1mm}li::marker{color:var(--cuivre);font-weight:600}
+footer{position:absolute;left:22mm;right:22mm;bottom:11mm;display:flex;justify-content:space-between;font-size:8.5pt;color:var(--gris)}
+figure{margin:5mm 0}
+figure img{display:block;width:100%;border-radius:2.4mm;box-shadow:0 0 0 .25mm #d8cec7}
+figcaption{font-size:8.8pt;color:var(--gris);margin-top:2mm}
+.moyen{width:132mm}
+.cadre{overflow:hidden;border-radius:2.4mm;box-shadow:0 0 0 .25mm #d8cec7}
+.cadre img{border-radius:0;box-shadow:none;max-width:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.duo figure{margin:3mm 0}
+table{width:100%;border-collapse:collapse;font-size:9.6pt;line-height:1.42;margin:3mm 0}
+th{text-align:left;font-weight:600;color:var(--cuivre);padding:0 4mm 1.8mm 0;border-bottom:.5mm solid var(--cuivre)}
+td{vertical-align:top;padding:2.2mm 4mm 2.2mm 0;border-bottom:.2mm solid var(--filet)}
+th:last-child,td:last-child{padding-right:0}
+.note{background:var(--fond);border-radius:2.4mm;padding:4mm 5mm;margin:5mm 0}
+.danger{background:#fbe6db;color:#5a1d08}
+.note b:first-child{display:block;margin-bottom:.6mm}
+/* Couverture */
+.couv{background:linear-gradient(155deg,#b55a2e,#8a3c1b 45%,#451808);color:#ffe9d6;padding:30mm 24mm}
+.couv .rosace{position:absolute;width:250mm;height:250mm;left:45mm;top:-38mm;color:var(--encre);opacity:.36}
+.couv h1{font-size:62pt;line-height:1;letter-spacing:-1.5pt;position:absolute;left:24mm;top:176mm}
+.couv .sous{position:absolute;left:24mm;top:205mm;font-size:16pt;line-height:1.4;width:130mm}
+.couv .bas{position:absolute;left:24mm;right:24mm;bottom:24mm;display:flex;justify-content:space-between;font-size:10.5pt}
+/* Sommaire */
+.som{list-style:none;padding:0;margin:2mm 0 9mm}
+.som li{margin:0;padding:0;border-bottom:.2mm solid var(--filet)}
+.som a{display:flex;justify-content:space-between;padding:2.3mm 0;color:var(--texte);font-size:11pt}
+.som a span{color:var(--cuivre);font-variant-numeric:tabular-nums}
+</style></head><body>
+
+<section class="couv"><svg class="rosace" data-trait=".35"></svg>
+<h1>ForgeDisk</h1><p class="sous">Notice d'utilisation<br>Flasher une clé USB ou une carte SD, sur Mac, Windows et Linux</p>
+<div class="bas"><span>Version 1.2</span><span>Décembre 2026</span></div></section>
+
+<section><h2>Sommaire</h2>
+<ul class="som" id="som"></ul>
+<h3>L'essentiel</h3>
+<ol><li><b>Choisir l'image</b> : un système de la liste, un lien ou un fichier.</li><li><b>Choisir le disque</b> : la clé USB ou la carte SD à remplir.</li><li><b>Flasher</b> : ForgeDisk télécharge, contrôle, écrit, puis relit tout le disque.</li></ol>
+<div class="note danger"><b>Flasher efface tout le disque choisi</b>Les fichiers présents sur la clé ou la carte sont perdus. Copier d'abord ailleurs ceux qui doivent être gardés.</div>
+<h3>Ce qu'il faut</h3>
+<ul><li>Une clé USB ou une carte SD plus grande que l'image. 8 Go suffisent à la plupart des systèmes, 16 Go conviennent mieux à Windows.</li><li>Une connexion à Internet, sauf pour flasher un fichier déjà présent sur l'ordinateur.</li><li>Le mot de passe de l'ordinateur, ou un compte administrateur sous Windows.</li></ul>
+</section>
+
+<section data-titre="Installer sur Mac et Windows"><h2>Installer sur Mac et Windows</h2>
+<p class="chapo">Les fichiers sont sur la page <a href="https://github.com/sebus066/ForgeDisk/releases">Releases</a> du dépôt GitHub. Le dépôt est privé : il faut y être invité et connecté.</p>
+<h3>Mac</h3>
+<p>Pour les Mac à puce Apple, avec macOS 14 ou plus récent.</p>
+<ol><li>Télécharger <code>ForgeDisk_1.2.0_mac_arm64.zip</code> et l'ouvrir.</li><li>Glisser ForgeDisk dans le dossier Applications, puis l'ouvrir.</li><li>Si macOS bloque l'ouverture : Réglages Système, « Confidentialité et sécurité », puis « Ouvrir quand même ».</li></ol>
+<p>Le blocage vient de ce que l'app n'est pas validée par Apple. Il n'apparaît qu'à la première ouverture.</p>
+<h3>Windows 10 et 11</h3>
+<ol><li>Télécharger <code>ForgeDisk_1.2.0_x64-setup.exe</code> et l'ouvrir.</li><li>Si un écran bleu « Windows a protégé votre ordinateur » s'affiche : « Informations complémentaires », puis « Exécuter quand même ».</li><li>Suivre l'installation, puis ouvrir ForgeDisk depuis le menu Démarrer.</li><li>Accepter la demande d'autorisation. Windows la pose à chaque ouverture, car écrire directement sur un disque exige les droits administrateur.</li></ol>
+<div class="note"><b>Vérifier un fichier téléchargé</b>La page Releases contient <code>SHA256SUMS.txt</code>, la liste des empreintes. Pour calculer celle d'un fichier : <code>shasum -a 256 fichier</code> sur Mac, <code>Get-FileHash fichier</code> dans PowerShell, <code>sha256sum fichier</code> sous Linux.</div>
+</section>
+
+<section data-titre="Installer sur Linux"><h2>Installer sur Linux</h2>
+<p class="chapo">Prévu pour Ubuntu 22.04, Debian 12 et les systèmes plus récents, sur processeur Intel, AMD ou ARM 64 bits.</p>
+<table><tr><th>Système</th><th>Intel et AMD</th><th>ARM 64 bits</th></tr>
+<tr><td>Ubuntu, Debian, Mint</td><td><code>ForgeDisk_1.2.0_amd64.deb</code></td><td><code>ForgeDisk_1.2.0_arm64.deb</code></td></tr>
+<tr><td>Fedora</td><td><code>ForgeDisk-1.2.0-1.x86_64.rpm</code></td><td><code>ForgeDisk-1.2.0-1.aarch64.rpm</code></td></tr>
+<tr><td>Autres</td><td><code>ForgeDisk_1.2.0_amd64.AppImage</code></td><td><code>ForgeDisk_1.2.0_aarch64.AppImage</code></td></tr></table>
+<h3>Ubuntu, Debian et Mint</h3><pre>sudo apt install ./ForgeDisk_1.2.0_amd64.deb</pre>
+<h3>Fedora</h3><pre>sudo dnf install ./ForgeDisk-1.2.0-1.x86_64.rpm</pre>
+<h3>AppImage</h3><p>Rien à installer : rendre le fichier exécutable, puis l'ouvrir.</p><pre>chmod +x ForgeDisk_1.2.0_amd64.AppImage
+./ForgeDisk_1.2.0_amd64.AppImage</pre>
+<p>Si elle ne s'ouvre pas, il manque souvent la bibliothèque FUSE 2 : paquet <code>libfuse2</code>, ou <code>libfuse2t64</code> depuis Ubuntu 24.04.</p>
+<h3>Pour préparer des clés Windows</h3><p>Les ISO récentes demandent l'outil gratuit wimlib : <code>sudo apt install wimtools</code> sur Debian, Ubuntu et Mint, <code>sudo dnf install wimlib-utils</code> sur Fedora.</p>
+</section>
+
+<section data-titre="Choisir l'image"><h2>Choisir l'image</h2>
+<p class="chapo">L'image est le système à mettre sur la clé. ForgeDisk en propose plus de mille, rangés par usage.</p>
+<figure class="moyen"><img src="../captures/choisir.png" alt="La liste des systèmes"><figcaption>La liste des systèmes. Les captures de cette notice montrent des exemples.</figcaption></figure>
+<table><tr><th style="width:34mm">Onglet</th><th>Contenu</th></tr>
+<tr><td><b>PC</b></td><td>Ubuntu, Linux Mint, Debian, Fedora, Arch et une trentaine d'autres, pour PC et Mac Intel</td></tr>
+<tr><td><b>Windows</b></td><td>Pages officielles de Microsoft et préparation de la clé, voir page <span data-page="Préparer une clé Windows"></span></td></tr>
+<tr><td><b>Raspberry Pi</b></td><td>Le catalogue officiel de Raspberry Pi</td></tr>
+<tr><td><b>Cartes</b></td><td>Orange Pi, Banana Pi, Rock, Odroid et d'autres, avec Armbian</td></tr>
+<tr><td><b>Réseau</b></td><td>Pare-feu, routeurs et serveurs : OPNsense, OpenWrt, IPFire, Proxmox, TrueNAS…</td></tr>
+<tr><td><b>Outils</b></td><td>Dépannage et sécurité : GParted, Clonezilla, Rescuezilla, SystemRescue, Tails, Kali</td></tr>
+<tr><td><b>Lien</b>, <b>Fichier</b></td><td>Une image venue d'ailleurs, voir page <span data-page="Flasher un lien ou un fichier"></span></td></tr></table>
+<p>La liste se met à jour seule, à l'ouverture puis chaque heure. Sans Internet, la dernière liste connue reste affichée.</p>
+</section>
+
+<section data-titre="Choisir le disque"><h2>Choisir le disque</h2>
+<p class="chapo">Brancher la clé ou la carte : elle apparaît seule dans la liste, avec son nom, sa taille et ses volumes.</p>
+<figure><div class="cadre" style="width:126mm;aspect-ratio:608/330"><img style="width:148.03%;margin:0.00% 0 0 -48.03%" src="../captures/disque.png" alt="Le choix du disque"></div><figcaption>La carte de 2 Go est grisée : elle est trop petite pour le système choisi.</figcaption></figure>
+<figure><div class="cadre" style="width:96mm;aspect-ratio:500/235"><img style="width:180.00%;margin:-43.00% 0 0 -40.00%" src="../captures/confirmer.png" alt="La confirmation avant effacement"></div><figcaption>La dernière question, avant tout effacement.</figcaption></figure>
+<ol><li>Ouvrir « Disque » dans le panneau de gauche. Après le choix d'une image, cette étape s'ouvre seule.</li><li>Cliquer sur la clé ou la carte à remplir. Vérifier son nom et sa taille.</li><li>Cliquer sur « Flasher », ou sur « Télécharger et flasher » si l'image n'est pas encore sur l'ordinateur.</li><li>Lire la question : elle rappelle le disque, sa taille et les volumes qui vont disparaître. Rien n'est effacé avant la réponse.</li></ol>
+<div class="note danger"><b>Attention aux disques externes</b>Un disque de sauvegarde branché en USB apparaît aussi dans la liste. Au-delà de 128 Go, ForgeDisk le signale par « Grand disque ». En cas de doute, débrancher tout sauf la clé à flasher.</div>
+</section>
+
+<section data-titre="Flasher et vérifier"><h2>Flasher et vérifier</h2>
+<p class="chapo">Un clic sur « Effacer et flasher » lance tout. Les étapes s'enchaînent seules et la rosace se dessine avec l'avancée.</p>
+<div class="duo"><figure><div class="cadre" style="width:100%;aspect-ratio:600/430"><img style="width:150.00%;margin:0.00% 0 0 0.00%" src="../captures/flasher.png" alt="Le flash en cours"></div><figcaption>Pendant le flash : vitesse et temps restant.</figcaption></figure><figure><div class="cadre" style="width:100%;aspect-ratio:600/430"><img style="width:150.00%;margin:0.00% 0 0 0.00%" src="../captures/fini.png" alt="Le flash terminé"></div><figcaption>À la fin : le disque peut être retiré.</figcaption></figure></div>
+<table><tr><th style="width:43mm">Étape</th><th>Ce que fait ForgeDisk</th></tr>
+<tr><td><b>Téléchargement</b></td><td>Récupère l'image. S'il est interrompu, il reprend où il en était.</td></tr>
+<tr><td><b>Contrôle de l'image</b></td><td>Compare le fichier à l'empreinte officielle. Le disque n'est pas encore touché.</td></tr>
+<tr><td><b>Flash</b></td><td>Demande le mot de passe sur Mac et Linux, puis écrit l'image.</td></tr>
+<tr><td><b>Vérification du disque</b></td><td>Relit tout ce qui a été écrit et le compare à l'image.</td></tr></table>
+<h3>Annuler</h3><p>Avant l'écriture, annuler n'efface rien. Pendant l'écriture ou la vérification, le disque reste incomplet : il faut le flasher à nouveau ou le formater.</p>
+<h3>Démarrer sur la clé</h3>
+<ul><li><b>PC</b> : brancher la clé, allumer, puis appuyer plusieurs fois sur la touche du menu de démarrage. C'est souvent F12, F11, F9, F8 ou Échap, selon la marque.</li><li><b>Mac Intel</b> : garder la touche Option enfoncée à l'allumage.</li><li><b>Raspberry Pi et autres cartes</b> : insérer la carte SD, puis brancher l'alimentation.</li></ul>
+</section>
+
+<section data-titre="Préparer une clé Windows"><h2>Préparer une clé Windows</h2>
+<p class="chapo">Une ISO de Windows simplement copiée ne démarre pas toujours. ForgeDisk fabrique donc une vraie clé d'installation.</p>
+<figure class="moyen"><img src="../captures/windows.png" alt="L'onglet Windows"></figure>
+<ol><li>Ouvrir l'onglet Windows et choisir une version : la page de Microsoft s'ouvre dans le navigateur.</li><li>Y télécharger l'ISO. Microsoft ne donne pas d'adresse fixe, cette étape se fait donc à la main.</li><li>Revenir dans ForgeDisk, cliquer sur « Choisir l'ISO… » et prendre le fichier téléchargé.</li><li>Choisir la clé, puis flasher.</li></ol>
+<h3>Fichier de plus de 4 Go</h3><p>Les versions récentes contiennent un fichier trop gros pour le format de la clé. ForgeDisk le découpe, comme le permet Windows.</p>
+<table><tr><th style="width:34mm">Ordinateur</th><th>Outil nécessaire</th></tr><tr><td><b>Windows</b></td><td>Aucun, Windows fournit le sien</td></tr><tr><td><b>Mac</b></td><td><code>brew install wimlib</code>, avec <a href="https://brew.sh">Homebrew</a></td></tr><tr><td><b>Linux</b></td><td>Paquet <code>wimtools</code>, ou <code>wimlib-utils</code> sur Fedora</td></tr></table>
+<p>La clé démarre sur les PC en mode UEFI. Les vieux PC qui n'ont que le BIOS ne sont pas pris en charge.</p>
+</section>
+
+<section data-titre="Flasher un lien ou un fichier"><h2>Flasher un lien ou un fichier</h2>
+<p class="chapo">Pour une image absente de la liste, il suffit de son adresse ou du fichier déjà téléchargé.</p>
+<h3>Depuis un lien ou un dépôt GitHub</h3>
+<figure class="moyen"><img src="../captures/lien.png" alt="L'onglet Lien"></figure>
+<p>L'onglet Lien accepte deux choses :</p>
+<ul><li>le lien direct d'une image, qui commence par <code>https://</code> ;</li><li>un dépôt GitHub public, écrit <code>auteur/projet</code> ou avec son adresse complète. ForgeDisk liste alors les images de ses dernières versions publiées.</li></ul>
+<p>La mention « Sans empreinte » signale une image dont l'auteur ne publie pas d'empreinte. Son téléchargement ne peut pas être contrôlé : ne continuer que si la source est sûre.</p>
+<h3>Depuis un fichier</h3>
+<p>Dans l'onglet Fichier, cliquer sur « Choisir un fichier… », ou déposer l'image dans la fenêtre sur Mac et Linux. Sous Windows, le dépôt n'est pas possible : il faut passer par le bouton.</p>
+<table><tr><th style="width:43mm">Format</th><th>Remarque</th></tr><tr><td><code>img</code> <code>iso</code></td><td>Image telle quelle</td></tr><tr><td><code>gz</code> <code>bz2</code> <code>xz</code> <code>zip</code></td><td>Décompressée pendant l'écriture, rien à extraire avant</td></tr><tr><td><code>zst</code></td><td>Pareil ; sur Mac, demande <code>brew install zstd</code></td></tr></table>
+</section>
+
+<section data-titre="Protections et données"><h2>Protections et données</h2>
+<p class="chapo">Une erreur de disque ne se rattrape pas. ForgeDisk est donc construit pour l'éviter.</p>
+<h3>Avant d'écrire</h3>
+<ul><li>Le disque du système et les disques internes fixes ne sont jamais proposés.</li><li>Un disque trop petit ou protégé en écriture ne peut pas être choisi.</li><li>L'image est téléchargée et contrôlée en entier avant que le disque soit touché.</li><li>Le disque est identifié à nouveau juste avant l'écriture. S'il a changé, tout s'arrête.</li></ul>
+<h3>Pendant et après</h3>
+<ul><li>Le début du disque est écrit en dernier. Un flash interrompu ne laisse donc pas une clé qui semble bonne.</li><li>Tout est relu et comparé par empreinte SHA-256. Une clé défectueuse ou de fausse capacité est ainsi repérée.</li></ul>
+<h3>Vie privée</h3>
+<p>Aucune statistique n'est envoyée. ForgeDisk ne contacte que les sites des systèmes proposés, pour lire les listes, les icônes et les images.</p>
+<h3>Où sont les images téléchargées</h3>
+<table><tr><th style="width:34mm">Système</th><th>Dossier</th></tr><tr><td><b>Mac</b></td><td><code>~/Library/Caches/local.forgedisk</code></td></tr><tr><td><b>Windows</b></td><td><code>%LOCALAPPDATA%\ForgeDisk</code></td></tr><tr><td><b>Linux</b></td><td><code>~/.cache/ForgeDisk</code></td></tr></table>
+<p>Elles sont gardées pour servir à nouveau. Leur taille s'affiche en bas de la liste, avec un bouton « Supprimer… » pour libérer la place.</p>
+</section>
+
+<section data-titre="En cas de problème"><h2>En cas de problème</h2>
+<p class="chapo">Quand une étape échoue, ForgeDisk affiche la raison. Voici les cas les plus courants.</p>
+<table><tr><th style="width:57mm">Ce qui se passe</th><th>Que faire</th></tr>
+<tr><td><b>La clé n'apparaît pas</b></td><td>La débrancher, attendre quelques secondes et la rebrancher, si possible sur une autre prise et sans concentrateur. Les disques internes n'apparaissent jamais, c'est voulu.</td></tr>
+<tr><td><b>« Trop petit pour ce système »</b></td><td>Prendre une clé ou une carte plus grande.</td></tr>
+<tr><td><b>« Protégé en écriture »</b></td><td>Baisser le verrou sur le côté de la carte SD ou de son adaptateur.</td></tr>
+<tr><td><b>Le disque est utilisé par un autre programme</b></td><td>Fermer les fichiers et les fenêtres ouverts dessus, puis réessayer.</td></tr>
+<tr><td><b>« Le fichier téléchargé ne correspond pas à l'empreinte officielle »</b></td><td>Réessayer : le fichier abîmé a déjà été supprimé et rien n'a été flashé.</td></tr>
+<tr><td><b>« La vérification a échoué »</b></td><td>Essayer une autre clé. Celle-ci est probablement défectueuse, ou sa capacité annoncée est fausse.</td></tr>
+<tr><td><b>« Connexion impossible »</b></td><td>Vérifier Internet. Un fichier déjà présent sur l'ordinateur peut être flashé sans connexion.</td></tr>
+<tr><td><b>L'ordinateur ne démarre pas sur la clé</b></td><td>Passer par le menu de démarrage, voir page <span data-page="Flasher et vérifier"></span>. Certains systèmes demandent de désactiver « Secure Boot » dans les réglages du PC.</td></tr>
+<tr><td><b>L'ordinateur propose de formater la clé après le flash</b></td><td>Refuser. La clé contient un système que cet ordinateur ne sait pas lire, c'est normal.</td></tr></table>
+<h3>Réutiliser la clé normalement</h3><p>La formater avec Utilitaire de disque sur Mac, Gestion des disques sous Windows ou l'app Disques sous Linux.</p>
+<h3>Ce qui reste à essayer</h3><p>L'écriture de la version 1.2 est testée sur des disques virtuels avec les trois systèmes. Le démarrage d'un ordinateur sur une clé flashée, la demande de mot de passe sous Linux et l'installation sur Fedora ne l'ont pas encore été.</p>
+</section>
+<script src="rosace.js"></script>
+<script>
+// Typographie française : espaces insécables et apostrophes courbes, sauf dans les commandes.
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('code,pre,script,style'))continue;
+n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1').replace(/'/g,'’').replace(/(\d) (Go|bits)/g,'$1\u00a0$2')}}
+// Numéros de page, pieds de page, sommaire et renvois.
+const pages=[...document.querySelectorAll('section')],som=document.getElementById('som');
+pages.forEach((s,i)=>{const t=s.dataset.titre;if(i){const f=document.createElement('footer');f.innerHTML='<span>Notice de ForgeDisk 1.2</span><span>'+(i+1)+'</span>';s.append(f)}
+ if(t){s.id='p'+(i+1);const l=document.createElement('li');l.innerHTML='<a href="#p'+(i+1)+'">'+t+'<span>'+(i+1)+'</span></a>';som.append(l);
+ document.querySelectorAll('[data-page="'+t+'"]').forEach(e=>e.innerHTML='<a href="#p'+(i+1)+'">'+(i+1)+'</a>')}});
+// Une page trop pleine doit se voir à la fabrication.
+window.debordements=pages.slice(1).map((s,i)=>{const f=s.querySelector('footer').getBoundingClientRect().top;const bas=Math.max(...[...s.children].filter(e=>e.tagName!=='FOOTER').map(e=>e.getBoundingClientRect().bottom));return [i+2,Math.round((f-bas)/3.78)]});
+</script></body></html>
